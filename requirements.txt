@@ -1,0 +1,11 @@
+google-genai>=1.0
+pinecone>=5.0
+faster-whisper>=1.0
+av<16            # av 16 removed an argument faster-whisper still uses
+yt-dlp
+python-dotenv
+streamlit>=1.35
+fastapi
+uvicorn
+pydantic>=2
+pytest

@@ -1,0 +1,26 @@
+{"video_id": "lec1", "question": "What example application does the lecture use to explain the need for MCP?", "gold_sec": 70}
+{"video_id": "lec1", "question": "Why does a customer support chatbot's LLM need access to extra tools like a database or Slack?", "gold_sec": 105}
+{"video_id": "lec1", "question": "What has to be done for every tool when building an AI app without MCP?", "gold_sec": 168}
+{"video_id": "lec1", "question": "What is the N into M (N x M) integration problem?", "gold_sec": 205}
+{"video_id": "lec1", "question": "How many custom integrations are needed for 5 tools and 3 LLMs without MCP?", "gold_sec": 200}
+{"video_id": "lec1", "question": "What analogy is used to explain MCP?", "gold_sec": 285}
+{"video_id": "lec1", "question": "How is MCP different from traditional APIs built for human developers?", "gold_sec": 350}
+{"video_id": "lec1", "question": "What does the word protocol mean in Model Context Protocol, and how is it compared to HTTP?", "gold_sec": 385}
+{"video_id": "lec1", "question": "Does MCP add a brand new capability that was impossible with API calls?", "gold_sec": 430}
+{"video_id": "lec1", "question": "What does context refer to in Model Context Protocol?", "gold_sec": 460}
+{"video_id": "lec1", "question": "Why is the word model part of the name MCP?", "gold_sec": 480}
+{"video_id": "lec1", "question": "What is dynamic discovery in MCP?", "gold_sec": 540}
+{"video_id": "lec1", "question": "How does MCP improve security and handling of API keys?", "gold_sec": 600}
+{"video_id": "lec1", "question": "What is a tool in the context of MCP?", "gold_sec": 650}
+{"video_id": "lec1", "question": "What is the host in the MCP architecture?", "gold_sec": 730}
+{"video_id": "lec1", "question": "What is the role of the MCP client?", "gold_sec": 770}
+{"video_id": "lec1", "question": "Why is the MCP server compared to a translator?", "gold_sec": 815}
+{"video_id": "lec1", "question": "Does the LLM itself execute the tool calls?", "gold_sec": 975}
+{"video_id": "lec1", "question": "What changed when MCP became stateless and what is the benefit?", "gold_sec": 1080}
+{"video_id": "lec1", "question": "What are the three types of MCP servers?", "gold_sec": 1140}
+{"video_id": "lec1", "question": "What is an MCP server aggregator?", "gold_sec": 1235}
+{"video_id": "lec1", "question": "What is the capital of France?", "gold_sec": null}
+{"video_id": "lec1", "question": "How do you train a convolutional neural network?", "gold_sec": null}
+{"video_id": "lec1", "question": "Who won the 2011 Cricket World Cup?", "gold_sec": null}
+{"video_id": "lec1", "question": "What is the time complexity of quicksort?", "gold_sec": null}
+{"video_id": "lec1", "question": "Explain Kubernetes pod autoscaling.", "gold_sec": null}

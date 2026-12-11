@@ -1,0 +1,9 @@
+{
+  "questions": 26,
+  "hit@5": "95.2%",
+  "MRR": 0.794,
+  "citation_accuracy": "100.0%",
+  "faithfulness (LLM judge)": "95.2%",
+  "correct_refusals_on_unanswerable": "100.0%",
+  "median_latency_s": 15.620000000000001
+}

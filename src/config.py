@@ -1,0 +1,33 @@
+"""Central config, read from environment / .env."""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+AUDIO_DIR = DATA_DIR / "audio"
+TRANSCRIPT_DIR = DATA_DIR / "transcripts"
+for d in (AUDIO_DIR, TRANSCRIPT_DIR):
+    d.mkdir(parents=True, exist_ok=True)
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+PINECONE_API_KEY = os.getenv("PINECONE_API_KEY", "")
+
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
+EMBED_DIM = int(os.getenv("EMBED_DIM", "768"))
+
+PINECONE_INDEX = os.getenv("PINECONE_INDEX", "edu-videorag")
+PINECONE_CLOUD = os.getenv("PINECONE_CLOUD", "aws")
+PINECONE_REGION = os.getenv("PINECONE_REGION", "us-east-1")
+
+WHISPER_MODEL = os.getenv("WHISPER_MODEL", "base")      # tiny/base/small/medium
+WHISPER_DEVICE = os.getenv("WHISPER_DEVICE", "cpu")      # cpu / cuda
+
+CHUNK_SEC = float(os.getenv("CHUNK_SEC", "60"))
+OVERLAP_SEC = float(os.getenv("OVERLAP_SEC", "10"))
+TOP_K = int(os.getenv("TOP_K", "5"))
+MIN_SCORE = float(os.getenv("MIN_SCORE", "0.35"))         # below this -> refuse
