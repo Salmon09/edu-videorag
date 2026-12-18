@@ -98,7 +98,9 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
     per_topic = per_topic or config.VIDEOS_PER_TOPIC
     m = load_manifest()
     topics = iter_topics(subject_codes)
-    stats = {"topics": len(topics), "skipped": 0, "videos_added": 0, "chunks": 0, "missing": []}
+    stats = {"topics": len(topics), "skipped": 0, "videos_added": 0, "chunks": 0, "missing": [],
+             "stopped_early": False}
+    empty_streak = 0
     for n, t in enumerate(topics, 1):
         key = topic_key(t)
         if len(m["topics"].get(key, [])) >= per_topic:
@@ -120,6 +122,8 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             if v.video_id in m["videos"]:            # already indexed for another topic: just link it
                 have.append(v.video_id)
                 continue
+            if config.CAPTION_DELAY_SEC:
+                time.sleep(config.CAPTION_DELAY_SEC)     # be gentle: YouTube throttles bursts
             segs = fetch_captions(v)
             if not segs:
                 continue
@@ -134,5 +138,15 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             progress(f"   + {v.channel}: {v.title[:70]} ({chunks} chunks)")
         if not have:
             stats["missing"].append(key)
+            m["topics"].pop(key, None)                   # leave it to be retried next run
+            empty_streak += 1
+        else:
+            empty_streak = 0
         save_manifest(m)   # after every topic, so an interrupted run loses nothing
+        if empty_streak >= config.MAX_EMPTY_TOPICS:
+            stats["stopped_early"] = True
+            progress(f"\n{empty_streak} topics in a row got no captions: YouTube is probably "
+                     "rate-limiting this network. Wait 30-60 minutes and run the same command again; "
+                     "finished topics are skipped.")
+            break
     return stats

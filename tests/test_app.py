@@ -12,7 +12,10 @@ def fake(monkeypatch):
     def answer(q, code=None):
         calls.append((q, code))
         return {"question": q, "subject": code, "answer": "Mutual exclusion is needed [[1]](https://youtu.be/x).",
-                "sources": [{"title": "Deadlock (Neso Academy, 01:00)", "url": "https://youtu.be/x"}],
+                "sources": [{"title": "Deadlock (Neso Academy, 01:00)", "url": "https://youtu.be/x",
+                             "yt_id": "NESO0000001", "start": 60, "end": 105},
+                            {"title": "Deadlock 2 (Gate Smashers, 03:00)", "url": "https://youtu.be/y",
+                             "yt_id": "GATE0000001", "start": 180, "end": 225}],
                 "unit": {"subject": "PCC203COM", "unit": "III", "unit_title": "x", "topic": "deadlock"},
                 "refused": False, "best_score": 0.8, "latency_s": 1.2}
     monkeypatch.setattr(syllabus_qa, "answer", answer)
@@ -58,3 +61,15 @@ def test_demo_question_cap(fake, monkeypatch):
         ask(at, q)
     assert [c[0] for c in fake] == ["q one", "q two"]
     assert any("limit reached" in w.value for w in at.warning)
+
+
+def test_clip_plays_from_start_to_end_and_can_be_adjusted(fake, monkeypatch):
+    at = run(monkeypatch)
+    ask(at, "Conditions for deadlock?", "PCC203COM")
+    assert at.slider[0].value == (60, 105)
+    assert any("Playing 01:00 → 01:45" in c.value for c in at.caption)
+    at.slider[0].set_value((30, 150)).run()                 # student widens the clip
+    assert any("Playing 00:30 → 02:30 (120 s)" in c.value for c in at.caption)
+    at.radio[0].set_value(2).run()                          # switch to the second lecture
+    assert at.slider[0].value == (180, 225)
+    assert len(fake) == 1                                   # no new Gemini call for any of this

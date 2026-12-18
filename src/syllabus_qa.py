@@ -32,9 +32,15 @@ def cited_tags(answer: str) -> list[int]:
 
 
 def source_of(hit: dict) -> dict:
-    start = int(hit["start"])
+    start, end = int(hit["start"]), int(hit["end"]) + 1
     return {"title": f"{hit['title']} ({hit['channel']}, {fmt_ts(start)})",
-            "url": f"https://www.youtube.com/watch?v={hit['yt_id']}&t={start}s"}
+            "url": f"https://www.youtube.com/watch?v={hit['yt_id']}&t={start}s",
+            "yt_id": hit["yt_id"], "start": start, "end": end}
+
+
+def embed_url(yt_id: str, start: int, end: int) -> str:
+    """YouTube player that starts at `start` and stops at `end` (seconds)."""
+    return f"https://www.youtube.com/embed/{yt_id}?start={int(start)}&end={int(end)}&rel=0"
 
 
 def link_citations(answer: str, hits: list[dict]) -> tuple[str, list[dict], list[int]]:

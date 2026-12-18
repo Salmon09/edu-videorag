@@ -27,6 +27,7 @@ def test_eval_questions_reference_real_units():
 # ── fake world ────────────────────────────────────────────────
 @pytest.fixture
 def world(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "CAPTION_DELAY_SEC", 0)
     monkeypatch.setattr(config, "TRANSCRIPT_DIR", tmp_path)
     monkeypatch.setattr(config, "LIBRARY_MANIFEST", tmp_path / "library" / "manifest.json")
     monkeypatch.setattr(config, "MIN_SCORE", 0.35)
@@ -99,6 +100,9 @@ def test_answer_cites_moments_and_names_the_unit(world):
     assert r["answer"].startswith("A deadlock needs mutual exclusion [[1]](https://www.youtube.com/watch?v=NESO0000001&t=")
     assert r["unit"]["subject"] == "PCC203COM" and r["unit"]["unit"] == "I"
     assert len(r["sources"]) == 2 and "Neso Academy" in r["sources"][0]["title"]
+    src = r["sources"][0]
+    assert src["yt_id"] == "NESO0000001" and src["end"] > src["start"]
+    assert qa.embed_url(src["yt_id"], 60, 105) == "https://www.youtube.com/embed/NESO0000001?start=60&end=105&rel=0"
 
 
 def test_subject_filter_is_applied(world):
@@ -157,3 +161,11 @@ def test_fetch_captions_caches_and_survives_errors(monkeypatch, tmp_path):
     assert [s.text for s in ws.fetch_captions(v)] == ["hello world"]
     assert ws.fetch_captions(v) and Api.calls == 1
     assert ws.fetch_captions(ws.Video("XXXXXXXXXXX", "t", "c", 300)) is None
+
+
+def test_build_stops_when_youtube_refuses_and_retries_later(world, monkeypatch):
+    monkeypatch.setattr(config, "MAX_EMPTY_TOPICS", 3)
+    monkeypatch.setattr(library, "fetch_captions", lambda v: None)     # YouTube refusing everything
+    stats = library.build(["PCC203COM"], per_topic=1, progress=lambda *_: None)
+    assert stats["stopped_early"] and len(stats["missing"]) == 3
+    assert library.load_manifest()["topics"] == {}                     # nothing marked as done

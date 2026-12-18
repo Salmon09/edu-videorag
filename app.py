@@ -1,9 +1,11 @@
 """Streamlit UI:  streamlit run app.py  — pick a subject, ask, get a short answer."""
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src import config
 from src.library import subjects
-from src.syllabus_qa import answer
+from src.chunking import fmt_ts
+from src.syllabus_qa import answer, embed_url
 
 st.set_page_config(page_title="Edu-VideoRAG · SPPU", page_icon="🎓", layout="centered")
 st.title("🎓 Edu-VideoRAG")
@@ -43,5 +45,17 @@ if r:
         if r["sources"]:
             st.caption("Lectures: " + " · ".join(
                 f"[{i}. {s['title']}]({s['url']})" for i, s in enumerate(r["sources"], 1)))
+            # Play just the part that answers the question; the student can widen or trim it.
+            n = 1
+            if len(r["sources"]) > 1:
+                n = st.radio("Clip", range(1, len(r["sources"]) + 1), horizontal=True,
+                             format_func=lambda i: f"Clip {i}", key=f"clip_{key}")
+            s = r["sources"][n - 1]
+            lo, hi = max(0, s["start"] - 120), s["end"] + 120
+            start, end = st.slider("Play from → to", lo, hi, (s["start"], s["end"]),
+                                   format="%d s", key=f"range_{key}_{n}",
+                                   help="Drag to start earlier or stop later.")
+            st.caption(f"Playing {fmt_ts(start)} → {fmt_ts(end)} ({end - start} s)")
+            components.iframe(embed_url(s["yt_id"], start, end), height=315)
         elif r["refused"]:
             st.caption("Try rephrasing, or choose the right subject. Only SPPU syllabus topics are covered.")

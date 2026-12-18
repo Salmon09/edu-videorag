@@ -24,7 +24,9 @@ def main():
     stats = build(a.subject, a.per_topic)
     print(f"\nDone: {stats['videos_added']} new videos, {stats['chunks']} chunks, "
           f"{stats['skipped']} topics already complete.")
-    if stats["missing"]:
+    if stats["stopped_early"]:
+        print("Stopped early to avoid YouTube rate limits. Re-run the same command later to continue.")
+    elif stats["missing"]:
         print(f"{len(stats['missing'])} topics found no captioned video:")
         for k in stats["missing"]:
             print("  -", k.replace("|", " · "))

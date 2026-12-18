@@ -1,0 +1,187 @@
+{
+ "topics": {
+  "PCC203COM|I|operating system functions and objectives": [
+   "WJ-UaAaumNA"
+  ],
+  "PCC203COM|I|types of operating systems": [
+   "WJ-UaAaumNA"
+  ],
+  "PCC203COM|I|operating system services": [
+   "TQWERtMoKbI"
+  ],
+  "PCC203COM|I|system calls": [
+   "tWPa-rZiGM8"
+  ],
+  "PCC203COM|I|operating system structures monolithic layered microkernel": [
+   "XXPBl20J22w"
+  ],
+  "PCC203COM|I|linux basic shell commands": [
+   "-Mq8Mm_NGxI"
+  ],
+  "PCC203COM|II|process states and process control block": [
+   "4s2MKuVYKV8"
+  ],
+  "PCC203COM|II|context switching": [
+   "vTgccrbYHYs"
+  ],
+  "PCC203COM|II|long short medium term schedulers": [
+   "2dJdHMpCLIg"
+  ],
+  "PCC203COM|II|threads and multithreading": [
+   "ITc09gOrqZk"
+  ],
+  "PCC203COM|II|user level and kernel level threads": [
+   "-NONm-Jq34Y"
+  ],
+  "PCC203COM|II|CPU scheduling FCFS SJF": [
+   "MZdVAVMgNpA"
+  ],
+  "PCC203COM|II|round robin and priority scheduling": [
+   "TxjIlNYRZ5M"
+  ],
+  "PCC203COM|III|critical section problem": [
+   "qMQsd7Iy5jo"
+  ],
+  "PCC203COM|III|semaphores and mutex": [
+   "XDIOC2EY5JE"
+  ],
+  "PCC203COM|III|monitors": [
+   "2dJdHMpCLIg"
+  ],
+  "PCC203COM|III|producer consumer problem": [],
+  "PCC203COM|III|dining philosophers and readers writers problem": [],
+  "PCC203COM|III|interprocess communication message passing shared memory": [],
+  "PCC203COM|III|deadlock necessary conditions": [],
+  "PCC203COM|III|deadlock prevention": [],
+  "PCC203COM|III|deadlock avoidance banker's algorithm": [],
+  "PCC203COM|III|deadlock detection and recovery": [],
+  "PCC203COM|IV|contiguous and non-contiguous memory allocation": [],
+  "PCC203COM|IV|internal and external fragmentation": [],
+  "PCC203COM|IV|first fit best fit worst fit": [],
+  "PCC203COM|IV|fixed and dynamic partitioning": [],
+  "PCC203COM|IV|paging": [],
+  "PCC203COM|IV|segmentation": [],
+  "PCC203COM|IV|virtual memory and demand paging": [],
+  "PCC203COM|IV|page replacement FIFO LRU optimal": [],
+  "PCC203COM|IV|thrashing": [],
+  "PCC203COM|V|file operations and directory structure": [],
+  "PCC203COM|V|file allocation methods contiguous linked indexed": [],
+  "PCC203COM|V|file systems FAT NTFS ext": [],
+  "PCC203COM|V|disk scheduling FCFS SSTF SCAN C-SCAN LOOK": [],
+  "PCC203COM|V|disk formatting boot block bad blocks": []
+ },
+ "videos": {
+  "WJ-UaAaumNA": {
+   "title": "L-1.1: Introduction to Operating System and its Functions with English Subtitles",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "I",
+   "topic": "operating system functions and objectives",
+   "chunks": 24
+  },
+  "TQWERtMoKbI": {
+   "title": "Operating System Services",
+   "channel": "Neso Academy",
+   "subject": "PCC203COM",
+   "unit": "I",
+   "topic": "operating system services",
+   "chunks": 19
+  },
+  "tWPa-rZiGM8": {
+   "title": "L-1.7: System Calls in Operating system and its types in Hindi",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "I",
+   "topic": "system calls",
+   "chunks": 13
+  },
+  "XXPBl20J22w": {
+   "title": "Structures of Operating System",
+   "channel": "Neso Academy",
+   "subject": "PCC203COM",
+   "unit": "I",
+   "topic": "operating system structures monolithic layered microkernel",
+   "chunks": 27
+  },
+  "-Mq8Mm_NGxI": {
+   "title": "L-1.6: Imp Linux Commands(Operating System) | Must Watch for College/University & Competitive exams",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "I",
+   "topic": "linux basic shell commands",
+   "chunks": 15
+  },
+  "4s2MKuVYKV8": {
+   "title": "Process Control Block",
+   "channel": "Neso Academy",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "process states and process control block",
+   "chunks": 10
+  },
+  "vTgccrbYHYs": {
+   "title": "Context Switch",
+   "channel": "Neso Academy",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "context switching",
+   "chunks": 15
+  },
+  "2dJdHMpCLIg": {
+   "title": "L-1.5: Process States in Operating System| Schedulers(Long term,Short term,Medium term)",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "long short medium term schedulers",
+   "chunks": 28
+  },
+  "ITc09gOrqZk": {
+   "title": "L-1.11: Process Vs Threads in Operating System",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "threads and multithreading",
+   "chunks": 16
+  },
+  "-NONm-Jq34Y": {
+   "title": "L-1.12: User Level Vs Kernel Level Thread in Operating System | All Imp Points",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "user level and kernel level threads",
+   "chunks": 11
+  },
+  "MZdVAVMgNpA": {
+   "title": "L-2.3: First Come First Serve(FCFS) CPU Scheduling Algorithm with Example",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "CPU scheduling FCFS SJF",
+   "chunks": 13
+  },
+  "TxjIlNYRZ5M": {
+   "title": "L-2.7: Round Robin(RR) CPU Scheduling Algorithm with  Example",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "II",
+   "topic": "round robin and priority scheduling",
+   "chunks": 21
+  },
+  "qMQsd7Iy5jo": {
+   "title": "L-3.4: Critical Section Problem |  Mutual Exclusion, Progress and Bounded Waiting | Operating System",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "III",
+   "topic": "critical section problem",
+   "chunks": 32
+  },
+  "XDIOC2EY5JE": {
+   "title": "Semaphores",
+   "channel": "Neso Academy",
+   "subject": "PCC203COM",
+   "unit": "III",
+   "topic": "semaphores and mutex",
+   "chunks": 33
+  }
+ }
+}

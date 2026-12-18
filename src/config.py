@@ -43,6 +43,8 @@ MAX_VIDEO_SEC = int(os.getenv("MAX_VIDEO_SEC", "7200"))    # skip 5-hour streams
 SYLLABUS_FILE = ROOT / "syllabus" / "sppu_2024_comp.json"
 LIBRARY_MANIFEST = DATA_DIR / "library" / "manifest.json"   # which videos were indexed per topic
 VIDEOS_PER_TOPIC = int(os.getenv("VIDEOS_PER_TOPIC", "2"))
+CAPTION_DELAY_SEC = float(os.getenv("CAPTION_DELAY_SEC", "4"))   # pause between caption downloads
+MAX_EMPTY_TOPICS = int(os.getenv("MAX_EMPTY_TOPICS", "3"))       # stop when YouTube starts refusing
 TRUSTED_CHANNELS = [c.strip().lower() for c in os.getenv("TRUSTED_CHANNELS", (
     "NPTEL,NPTEL-NOC IITM,nptelhrd,Neso Academy,Jenny's Lectures CS IT,Abdul Bari,"
     "Education 4u,Sudhakar Atchala,Knowledge Gate,Gate Smashers,5 Minutes Engineering,"
