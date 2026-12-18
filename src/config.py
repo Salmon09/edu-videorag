@@ -32,17 +32,21 @@ OVERLAP_SEC = float(os.getenv("OVERLAP_SEC", "10"))
 TOP_K = int(os.getenv("TOP_K", "5"))
 MIN_SCORE = float(os.getenv("MIN_SCORE", "0.35"))         # below this -> refuse
 
-# "Ask anything": search YouTube, read captions, answer with start-end clips
+# YouTube search + captions (used by the library builder on your laptop)
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")         # optional; yt-dlp search otherwise
 WEB_VIDEOS = int(os.getenv("WEB_VIDEOS", "3"))             # videos read per question
 WEB_CHUNK_SEC = float(os.getenv("WEB_CHUNK_SEC", "45"))    # shorter chunks -> tighter clips
-WEB_TOP_K = int(os.getenv("WEB_TOP_K", "5"))
 MIN_VIDEO_SEC = int(os.getenv("MIN_VIDEO_SEC", "120"))     # skip Shorts
 MAX_VIDEO_SEC = int(os.getenv("MAX_VIDEO_SEC", "7200"))    # skip 5-hour streams
 
-# Models tried, in order, for Google-Search-grounded answers (first that works is used)
-WEB_LLM_MODELS = [m.strip() for m in os.getenv(
-    "WEB_LLM_MODELS", f"{LLM_MODEL},gemini-flash-latest,gemini-2.5-flash").split(",") if m.strip()]
+# SPPU syllabus library
+SYLLABUS_FILE = ROOT / "syllabus" / "sppu_2024_comp.json"
+LIBRARY_MANIFEST = DATA_DIR / "library" / "manifest.json"   # which videos were indexed per topic
+VIDEOS_PER_TOPIC = int(os.getenv("VIDEOS_PER_TOPIC", "2"))
+TRUSTED_CHANNELS = [c.strip().lower() for c in os.getenv("TRUSTED_CHANNELS", (
+    "NPTEL,NPTEL-NOC IITM,nptelhrd,Neso Academy,Jenny's Lectures CS IT,Abdul Bari,"
+    "Education 4u,Sudhakar Atchala,Knowledge Gate,Gate Smashers,5 Minutes Engineering,"
+    "CS Talks by Lee,Techdose,Gate Smashers,Ravindrababu Ravula")).split(",") if c.strip()]
 
 # Public demo: visitors can only ask about already-ingested lectures, with a per-session cap,
 # so a shared link cannot burn the Gemini / Pinecone quota.

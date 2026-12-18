@@ -4,3 +4,4 @@ __pycache__/
 data/audio/
 .pytest_cache/
 .env.local
+data/transcripts/yt_*.json

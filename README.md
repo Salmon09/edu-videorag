@@ -1,86 +1,114 @@
-# Edu-VideoRAG
+# Edu-VideoRAG · SPPU
 
-**Ask any engineering or programming doubt and get a short answer from lecture videos, or from the web.**
+**Ask an SPPU Computer Engineering / CSE syllabus doubt and get a short answer from real lecture videos,
+with a link to the exact second where it is explained.**
 
-For engineering students, professors and junior developers. One question box, one short
-answer (2–4 sentences). Every fact links to its source: the exact moment in a YouTube
-lecture, or the web page it came from.
+Built for SPPU students (2024 pattern) and freshers preparing for interviews. Pick a subject,
+type the question the way it appears in a question paper, and get 2–4 sentences. Each fact
+links to the lecture moment it came from, and the answer names the syllabus unit. Questions
+outside the syllabus are politely refused instead of guessed.
 
+| Subject | Semester | Computer Engg code | CSE code | Units |
+|---|---|---|---|---|
+| Data Structures | SE Sem III | PCC201COM | same course | 5 |
+| Operating Systems | SE Sem III | PCC203COM | PCC203CSE | 5 |
+| Database Management Systems | SE Sem IV | PCC251COM | PCC251CSE | 5 |
+| Computer Networks | TE Sem V | PCC302COM | PCC301CSE (closely matching) | 5 |
+
+149 syllabus topics in total, listed in `syllabus/sppu_2024_comp.json`.
+
+**Who it covers:** SPPU **Computer Engineering** and **Computer Science & Engineering (CSE)**
+students, for these four subjects. Other branches and subjects can be added by extending the
+syllabus file and running the library builder.
+
+## How it works
 ```
-"What is a deadlock?"
-   │ 1. search YouTube for lecture-length videos (Data API or yt-dlp)
+OFFLINE, on a laptop (YouTube blocks most cloud servers)
+syllabus topic ──► YouTube search (trusted channels first: NPTEL, Neso Academy, Jenny's Lectures, Abdul Bari…)
+   ──► captions with timestamps ──► 45 s chunks ──► Gemini embeddings
+   ──► Pinecone "sppu" namespace, every chunk tagged with subject · unit · topic
+
+ONLINE (Streamlit app, never calls YouTube)
+question + subject ──► search only that subject's chunks ──► relevance < threshold? ──► "not in the syllabus"
+   │ else
    ▼
-captions with timestamps (youtube-transcript-api, cached)
-   │ 45 s windows → Gemini embeddings → Pinecone "web" namespace (indexed once, reused)
+Gemini: 2–4 sentences ONLY from the excerpts, every fact cites a lecture moment
    ▼
-retrieve across the videos ──► strong match? ──► Gemini answers ONLY from the excerpts,
-   │                                              each fact linked to the video moment
-   │ no match, or YouTube unreachable
-   ▼
-2. Gemini with Google Search grounding ──► short answer + the web pages it used
-   │ still nothing reliable
-   ▼
-"I couldn't find a reliable source that explains this."
+answer + unit name + links that open each video at the right second
 ```
-
-The repo also keeps the original single-lecture pipeline (`src/ingest.py`, `src/rag.py`,
-`src/summarize.py`, REST API in `api.py`). That pipeline transcribes with Whisper, answers
-with `[mm:ss]` citations and produces chapter summaries, and the evaluation numbers below
-come from it.
-
-## Features
-- **Lecture videos first:** answers come from what real lecturers say, and each fact links to the second in the video where it is said
-- **Web fallback:** if no lecture covers the question, or YouTube blocks the server, the answer uses Google Search grounding and lists the pages used
-- **No made-up answers:** weak matches are refused; citation tags the model invents are dropped
-- **Fast repeat questions:** each video is embedded once and reused from Pinecone; captions are cached
-- **One clean screen:** a question box and an answer block, with a per-visit question cap in demo mode
-- **Single-lecture mode (code + API):** Whisper transcription, `[mm:ss]` doubt answering, chapter summaries, evaluation harness
 
 ## Setup
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv && .venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # add GEMINI_API_KEY and PINECONE_API_KEY (both have free tiers)
+copy .env.example .env                               # then add GEMINI_API_KEY and PINECONE_API_KEY
 ```
-Whisper decodes audio with PyAV, so no separate ffmpeg install is needed for local files.
 
-## Run
+## 1. Build the lecture library (once, on your laptop)
 ```bash
-# 1. ingest a lecture (CLI) — or use the sidebar in the UI
-python -m src.ingest "https://www.youtube.com/watch?v=XXXX" --video-id dbms_lec3
+python scripts/build_library.py --subject PCC203COM --per-topic 1   # try one subject first
+python scripts/build_library.py                                     # all 4 subjects, 2 videos per topic
+```
+It is safe to stop and re-run: finished topics are skipped. `data/library/manifest.json`
+records which videos were chosen for each topic. Commit it so the library is reproducible.
 
-# 2. UI
+## 2. Run the app
+```bash
 streamlit run app.py
-
-# 3. API (optional)
-uvicorn api:app --reload      # docs at http://127.0.0.1:8000/docs
 ```
 
-## Deploy a public demo (Streamlit Community Cloud, free)
-1. Go to share.streamlit.io and choose **Create app**. Pick this repo, branch `main`, and the
-   file `app.py`. Under **Advanced settings**, choose Python 3.11.
-2. Add these secrets in TOML format. Streamlit passes them to the app as environment variables:
-   ```toml
-   GEMINI_API_KEY = "..."
-   PINECONE_API_KEY = "..."
-   DEMO_MODE = "true"          # visitors can only ask; ingesting is turned off
-   DEMO_MAX_QUESTIONS = "15"   # per browser session, protects the free-tier quota
-   YOUTUBE_API_KEY = "..."     # recommended on the cloud, see below
-   ```
-   YouTube often blocks yt-dlp searches and caption downloads from cloud servers. A free
-   YouTube Data API key (Google Cloud Console → enable *YouTube Data API v3* → Credentials →
-   API key) makes search reliable. If captions are still blocked on the host, "Ask anything"
-   says so politely, and it works normally when you run the app locally.
-3. Deploy. The lecture already in `data/transcripts/` is listed automatically. Its vectors are
-   already in your Pinecone index, so visitors can start asking straight away.
+## 3. Evaluate
+```bash
+python eval/run_sppu_eval.py
+```
+It uses 24 syllabus-style questions spread across all four subjects, plus 4 off-topic
+questions, and reports:
+- unit hit@5: a retrieved chunk comes from the expected syllabus unit
+- answer rate: in-syllabus questions that got a cited answer
+- refusal rate: off-topic questions correctly refused
+- median latency
 
-## Evaluate
-1. Ingest 3–5 lectures (e.g. NPTEL / MIT OCW).
-2. Fill `eval/qa.jsonl` with ~50 questions: `gold_sec` = where the answer is explained; `null` for unanswerable
-   questions (add ~10). Optionally time yourself scrubbing for the answer → `manual_find_sec`.
-3. `python -m eval.run_eval --judge` → prints and saves `eval/results.json`.
+Results are saved to `eval/sppu_results.json`.
 
-Results on a 26-question benchmark (21 answerable + 5 off-topic) over a 22-minute lecture on the Model Context Protocol:
+## Deploy (Streamlit Community Cloud, free)
+Deploy `app.py` from this repo. In **Secrets**, set:
+```toml
+GEMINI_API_KEY = "..."
+PINECONE_API_KEY = "..."
+DEMO_MODE = "true"          # caps questions per visit to protect the free tier
+```
+The server only reads the Pinecone library, so YouTube blocking cloud IPs doesn't matter.
+
+## Tests
+```bash
+pytest -q      # 34 tests; YouTube, Gemini and Pinecone are mocked, so no keys are needed
+```
+
+## Project structure
+```
+syllabus/sppu_2024_comp.json   subjects → units → topics (SPPU 2024 pattern)
+scripts/build_library.py       builds the lecture library (laptop)
+src/library.py                 topic → videos → captions → tagged chunks; resumable manifest
+src/web_search.py              YouTube search (Data API or yt-dlp) + caption fetching/caching
+src/syllabus_qa.py             subject-filtered retrieval → grounded, cited short answer / refusal
+src/llm.py, src/store.py       Gemini + Pinecone wrappers
+app.py                         Streamlit UI (subject, question, answer)
+eval/run_sppu_eval.py          SPPU evaluation
+src/ingest.py, src/rag.py,     original single-lecture pipeline (Whisper, [mm:ss] answers,
+src/summarize.py, api.py       chapter summaries, REST API) with its own eval below
+```
+
+## Design choices (interview notes)
+- **Offline library, online lookup:** the slow and fragile work (YouTube search, captions, embeddings) happens once on a laptop. The live app only does a vector search and one LLM call, so it is fast and works on cloud hosts that YouTube blocks.
+- **Metadata-tagged chunks** (subject, unit, topic) allow subject filtering and let the answer name the syllabus unit.
+- **Trusted channels first:** the builder ranks known teaching channels above random uploads, which keeps answer quality consistent.
+- **Two hallucination guards:** a relevance threshold before the LLM call, and a prompt that restricts the model to the excerpts and requires citations. Invented citation tags are dropped, and an answer with no valid citation is refused.
+- **Resumable builds:** the manifest is saved after every topic, so free-tier rate limits or a closed laptop lose no work. Embedding calls retry on 429.
+- **Time-window chunks** map every vector to a playable moment, so each citation opens the video at the right second.
+
+## Original single-lecture evaluation
+The earlier pipeline (one ingested lecture, Whisper transcription) was benchmarked on 26
+questions over a 22-minute lecture:
 
 | Metric | Value |
 |---|---|
@@ -91,30 +119,3 @@ Results on a 26-question benchmark (21 answerable + 5 off-topic) over a 22-minut
 | Correct refusals on off-topic questions | **100%** |
 | Median answer latency (Gemini free tier) | 15.6 s |
 
-## Tests
-```bash
-pytest -q      # 31 tests; Gemini and Pinecone are mocked, so no keys are needed
-```
-
-## Project structure
-```
-src/config.py      env-driven settings
-src/chunking.py    segment → overlapping time-window chunks
-src/llm.py         Gemini generation + embeddings
-src/store.py       Pinecone upsert/query
-src/ingest.py      download → transcribe → chunk → embed → index (transcript cached)
-src/rag.py         retrieve → grounded answer with citations / refusal
-src/summarize.py   chapter summaries + overview
-app.py             Streamlit UI
-api.py             FastAPI endpoints
-eval/run_eval.py   evaluation harness
-```
-
-## Design choices (interview notes)
-- **Time-window chunks instead of token chunks**, so every vector maps to a playable time range; overlap keeps ideas that cross a boundary.
-- **Namespace per lecture** keeps retrieval scoped to the video the student is watching.
-- **Two hallucination guards:** a retrieval-score threshold before the LLM call, and a prompt that restricts the model to the excerpts and requires citations. Faithfulness is *measured*, not assumed.
-- **Transcript caching:** Whisper is the slowest step, so re-indexing (new chunk size or embedding model) doesn't re-transcribe.
-- **Clean re-indexing:** a lecture's namespace is cleared before upserting, so a new chunk size never leaves stale chunks in retrieval.
-- **Demo mode:** the public link allows questions only, capped per session, so it cannot burn the API quota.
-- **Input safety:** video ids are validated (they become file names and namespaces), and the API returns 400/404 instead of crashing.

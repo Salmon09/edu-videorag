@@ -51,6 +51,16 @@ def query(vector: list[float], video_id: str, top_k: int) -> list[dict]:
     return [{"id": m.id, "score": m.score, **m.metadata} for m in res.matches]
 
 
+SYLLABUS_NAMESPACE = "sppu"  # the curated SPPU lecture library
+
+
+def query_filtered(vector: list[float], top_k: int, namespace: str,
+                   flt: dict | None = None) -> list[dict]:
+    res = _index().query(vector=vector, top_k=top_k, include_metadata=True,
+                         namespace=namespace, filter=flt or None)
+    return [{"id": m.id, "score": m.score, **m.metadata} for m in res.matches]
+
+
 def has_vector(vector_id: str, namespace: str) -> bool:
     return bool(_index().fetch(ids=[vector_id], namespace=namespace).vectors)
 

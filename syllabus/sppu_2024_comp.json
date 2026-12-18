@@ -1,0 +1,304 @@
+{
+ "university": "Savitribai Phule Pune University (SPPU)",
+ "pattern": "2024 Pattern (NEP), Computer Engineering",
+ "subjects": [
+  {
+   "code": "PCC201COM",
+   "name": "Data Structures",
+   "semester": "SE Sem III",
+   "units": [
+    {
+     "unit": "I",
+     "title": "Introduction to Data Structures and Algorithms",
+     "topics": [
+      "abstract data types",
+      "linear and non-linear data structures",
+      "static and dynamic data structures",
+      "time and space complexity",
+      "asymptotic notation big O",
+      "divide and conquer strategy",
+      "greedy strategy"
+     ]
+    },
+    {
+     "unit": "II",
+     "title": "Linear Data Structures, Searching and Sorting",
+     "topics": [
+      "arrays and multidimensional arrays",
+      "sparse matrix representation",
+      "linear search and binary search",
+      "fibonacci search",
+      "indexed sequential search",
+      "bubble sort insertion sort selection sort",
+      "quick sort",
+      "merge sort"
+     ]
+    },
+    {
+     "unit": "III",
+     "title": "Stacks, Queues and Linked Lists",
+     "topics": [
+      "stack operations",
+      "infix to postfix and prefix conversion",
+      "postfix expression evaluation",
+      "queue and circular queue",
+      "priority queue",
+      "singly linked list",
+      "doubly and circular linked list",
+      "stack and queue using linked list"
+     ]
+    },
+    {
+     "unit": "IV",
+     "title": "Hashing",
+     "topics": [
+      "hash table and hash functions",
+      "collision resolution techniques",
+      "open hashing and closed hashing",
+      "linear probing quadratic probing double hashing",
+      "rehashing",
+      "extendible hashing"
+     ]
+    },
+    {
+     "unit": "V",
+     "title": "Graphs and Trees",
+     "topics": [
+      "graph representation adjacency matrix and list",
+      "depth first search and breadth first search",
+      "minimum spanning tree prim's algorithm",
+      "kruskal's algorithm",
+      "binary tree and tree traversals",
+      "binary search tree",
+      "huffman coding"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PCC203COM",
+   "name": "Operating Systems",
+   "semester": "SE Sem III",
+   "units": [
+    {
+     "unit": "I",
+     "title": "Introduction to Operating System",
+     "topics": [
+      "operating system functions and objectives",
+      "types of operating systems",
+      "operating system services",
+      "system calls",
+      "operating system structures monolithic layered microkernel",
+      "linux basic shell commands"
+     ]
+    },
+    {
+     "unit": "II",
+     "title": "Process and Thread Management",
+     "topics": [
+      "process states and process control block",
+      "context switching",
+      "long short medium term schedulers",
+      "threads and multithreading",
+      "user level and kernel level threads",
+      "CPU scheduling FCFS SJF",
+      "round robin and priority scheduling"
+     ]
+    },
+    {
+     "unit": "III",
+     "title": "Interprocess Communication and Deadlock",
+     "topics": [
+      "critical section problem",
+      "semaphores and mutex",
+      "monitors",
+      "producer consumer problem",
+      "dining philosophers and readers writers problem",
+      "interprocess communication message passing shared memory",
+      "deadlock necessary conditions",
+      "deadlock prevention",
+      "deadlock avoidance banker's algorithm",
+      "deadlock detection and recovery"
+     ]
+    },
+    {
+     "unit": "IV",
+     "title": "Memory Management",
+     "topics": [
+      "contiguous and non-contiguous memory allocation",
+      "internal and external fragmentation",
+      "first fit best fit worst fit",
+      "fixed and dynamic partitioning",
+      "paging",
+      "segmentation",
+      "virtual memory and demand paging",
+      "page replacement FIFO LRU optimal",
+      "thrashing"
+     ]
+    },
+    {
+     "unit": "V",
+     "title": "File and Disk Management",
+     "topics": [
+      "file operations and directory structure",
+      "file allocation methods contiguous linked indexed",
+      "file systems FAT NTFS ext",
+      "disk scheduling FCFS SSTF SCAN C-SCAN LOOK",
+      "disk formatting boot block bad blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PCC251COM",
+   "name": "Database Management Systems",
+   "semester": "SE Sem IV",
+   "units": [
+    {
+     "unit": "I",
+     "title": "Introduction to Database Management System",
+     "topics": [
+      "purpose of database systems",
+      "view of data and data abstraction",
+      "database languages DDL DML",
+      "database system structure",
+      "data models",
+      "ER model entities attributes relationships",
+      "keys in DBMS",
+      "extended ER features generalization specialization",
+      "converting ER diagram to tables"
+     ]
+    },
+    {
+     "unit": "II",
+     "title": "SQL and PL/SQL",
+     "topics": [
+      "SQL DDL DML commands",
+      "SQL select queries and aggregate functions",
+      "group by and having",
+      "SQL joins",
+      "nested queries and set operations",
+      "views and indexes",
+      "DCL and TCL commands",
+      "PL/SQL cursors",
+      "stored procedures and functions",
+      "triggers"
+     ]
+    },
+    {
+     "unit": "III",
+     "title": "Relational Database Design",
+     "topics": [
+      "relational model",
+      "Codd's rules",
+      "integrity constraints referential integrity",
+      "functional dependencies",
+      "normalization 1NF 2NF 3NF",
+      "BCNF",
+      "decomposition"
+     ]
+    },
+    {
+     "unit": "IV",
+     "title": "Database Transactions",
+     "topics": [
+      "transaction concept and ACID properties",
+      "schedules and serial schedules",
+      "conflict serializability",
+      "view serializability",
+      "recoverable and cascadeless schedules",
+      "lock based concurrency control two phase locking"
+     ]
+    },
+    {
+     "unit": "V",
+     "title": "NoSQL Database",
+     "topics": [
+      "NoSQL data models",
+      "CAP theorem",
+      "BASE properties",
+      "SQL vs NoSQL",
+      "MongoDB CRUD operations",
+      "MongoDB indexing and aggregation"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PCC302COM",
+   "name": "Computer Networks",
+   "semester": "TE Sem V",
+   "units": [
+    {
+     "unit": "I",
+     "title": "Introduction to Computer Networks and Physical Layer",
+     "topics": [
+      "PAN LAN MAN WAN",
+      "protocol hierarchies and layer design issues",
+      "connection oriented and connectionless services",
+      "OSI reference model",
+      "TCP/IP model",
+      "guided and wireless transmission media"
+     ]
+    },
+    {
+     "unit": "II",
+     "title": "Data Link Layer",
+     "topics": [
+      "framing",
+      "error detection parity checksum",
+      "cyclic redundancy check CRC",
+      "flow control",
+      "stop and wait protocol",
+      "sliding window go back N",
+      "selective repeat"
+     ]
+    },
+    {
+     "unit": "III",
+     "title": "Network Layer",
+     "topics": [
+      "network layer design issues",
+      "congestion control",
+      "shortest path routing and flooding",
+      "distance vector routing",
+      "link state routing",
+      "IPv4 addressing classes",
+      "subnetting and CIDR",
+      "IPv4 vs IPv6",
+      "ICMP and ARP",
+      "RIP and OSPF"
+     ]
+    },
+    {
+     "unit": "IV",
+     "title": "Transport Layer Protocols",
+     "topics": [
+      "process to process delivery",
+      "socket programming",
+      "TCP connection establishment three way handshake",
+      "TCP flow control and congestion control",
+      "UDP",
+      "SCTP and RTP",
+      "quality of service"
+     ]
+    },
+    {
+     "unit": "V",
+     "title": "Application Layer",
+     "topics": [
+      "client server and peer to peer",
+      "HTTP persistent and non persistent",
+      "cookies and web caching",
+      "DNS",
+      "email SMTP POP3 IMAP",
+      "FTP and TELNET",
+      "DHCP",
+      "SNMP"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": "SPPU 2024 pattern syllabi as listed on inspirenignite.com (PCC201COM, PCC203COM, PCC251COM, PCC302COM); verify against the official SPPU PDF"
+}

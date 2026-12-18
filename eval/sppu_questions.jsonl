@@ -1,0 +1,28 @@
+{"subject": "PCC203COM", "unit": "III", "question": "What are the four necessary conditions for deadlock?"}
+{"subject": "PCC203COM", "unit": "III", "question": "Explain Banker's algorithm for deadlock avoidance."}
+{"subject": "PCC203COM", "unit": "III", "question": "What is a semaphore and how does it solve the critical section problem?"}
+{"subject": "PCC203COM", "unit": "IV", "question": "What is the difference between paging and segmentation?"}
+{"subject": "PCC203COM", "unit": "IV", "question": "What is thrashing?"}
+{"subject": "PCC203COM", "unit": "II", "question": "Explain the states of a process with a process control block."}
+{"subject": "PCC203COM", "unit": "V", "question": "How does the SCAN disk scheduling algorithm work?"}
+{"subject": "PCC251COM", "unit": "III", "question": "Explain 3NF with an example."}
+{"subject": "PCC251COM", "unit": "III", "question": "What is the difference between 3NF and BCNF?"}
+{"subject": "PCC251COM", "unit": "IV", "question": "What are the ACID properties of a transaction?"}
+{"subject": "PCC251COM", "unit": "IV", "question": "What is conflict serializability?"}
+{"subject": "PCC251COM", "unit": "II", "question": "What is a trigger in PL/SQL?"}
+{"subject": "PCC251COM", "unit": "V", "question": "Explain the CAP theorem."}
+{"subject": "PCC251COM", "unit": "I", "question": "What is the difference between a primary key and a candidate key?"}
+{"subject": "PCC201COM", "unit": "III", "question": "How do you convert an infix expression to postfix?"}
+{"subject": "PCC201COM", "unit": "IV", "question": "What is collision in hashing and how is it resolved?"}
+{"subject": "PCC201COM", "unit": "II", "question": "How does quick sort work and what is its time complexity?"}
+{"subject": "PCC201COM", "unit": "V", "question": "Explain Kruskal's algorithm for minimum spanning tree."}
+{"subject": "PCC201COM", "unit": "I", "question": "What is Big O notation?"}
+{"subject": "PCC302COM", "unit": "I", "question": "Explain the layers of the OSI model."}
+{"subject": "PCC302COM", "unit": "II", "question": "How does CRC detect errors?"}
+{"subject": "PCC302COM", "unit": "III", "question": "What is the difference between distance vector and link state routing?"}
+{"subject": "PCC302COM", "unit": "IV", "question": "Explain the TCP three-way handshake."}
+{"subject": "PCC302COM", "unit": "V", "question": "How does DNS resolve a domain name?"}
+{"subject": "PCC203COM", "unit": null, "question": "Who won the 2011 Cricket World Cup?"}
+{"subject": "PCC251COM", "unit": null, "question": "What is the best recipe for biryani?"}
+{"subject": "PCC201COM", "unit": null, "question": "Explain the photosynthesis process in plants."}
+{"subject": "PCC302COM", "unit": null, "question": "What is the capital of Australia?"}
