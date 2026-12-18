@@ -45,6 +45,19 @@ streamlit run app.py
 uvicorn api:app --reload      # docs at http://127.0.0.1:8000/docs
 ```
 
+## Deploy a public demo (Streamlit Community Cloud, free)
+1. Go to share.streamlit.io and choose **Create app**. Pick this repo, branch `main`, and the
+   file `app.py`. Under **Advanced settings**, choose Python 3.11.
+2. Add these secrets in TOML format. Streamlit passes them to the app as environment variables:
+   ```toml
+   GEMINI_API_KEY = "..."
+   PINECONE_API_KEY = "..."
+   DEMO_MODE = "true"          # visitors can only ask; ingesting is turned off
+   DEMO_MAX_QUESTIONS = "15"   # per browser session, protects the free-tier quota
+   ```
+3. Deploy. The lecture already in `data/transcripts/` is listed automatically. Its vectors are
+   already in your Pinecone index, so visitors can start asking straight away.
+
 ## Evaluate
 1. Ingest 3–5 lectures (e.g. NPTEL / MIT OCW).
 2. Fill `eval/qa.jsonl` with ~50 questions: `gold_sec` = where the answer is explained; `null` for unanswerable
@@ -64,7 +77,7 @@ Results on a 26-question benchmark (21 answerable + 5 off-topic) over a 22-minut
 
 ## Tests
 ```bash
-pytest -q
+pytest -q      # 18 tests; Gemini and Pinecone are mocked, so no keys are needed
 ```
 
 ## Project structure
@@ -86,3 +99,6 @@ eval/run_eval.py   evaluation harness
 - **Namespace per lecture** keeps retrieval scoped to the video the student is watching.
 - **Two hallucination guards:** a retrieval-score threshold before the LLM call, and a prompt that restricts the model to the excerpts and requires citations. Faithfulness is *measured*, not assumed.
 - **Transcript caching:** Whisper is the slowest step, so re-indexing (new chunk size or embedding model) doesn't re-transcribe.
+- **Clean re-indexing:** a lecture's namespace is cleared before upserting, so a new chunk size never leaves stale chunks in retrieval.
+- **Demo mode:** the public link allows questions only, capped per session, so it cannot burn the API quota.
+- **Input safety:** video ids are validated (they become file names and namespaces), and the API returns 400/404 instead of crashing.

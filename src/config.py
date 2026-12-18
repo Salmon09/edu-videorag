@@ -31,3 +31,8 @@ CHUNK_SEC = float(os.getenv("CHUNK_SEC", "60"))
 OVERLAP_SEC = float(os.getenv("OVERLAP_SEC", "10"))
 TOP_K = int(os.getenv("TOP_K", "5"))
 MIN_SCORE = float(os.getenv("MIN_SCORE", "0.35"))         # below this -> refuse
+
+# Public demo: visitors can only ask about already-ingested lectures, with a per-session cap,
+# so a shared link cannot burn the Gemini / Pinecone quota.
+DEMO_MODE = os.getenv("DEMO_MODE", "false").strip().lower() in {"1", "true", "yes"}
+DEMO_MAX_QUESTIONS = int(os.getenv("DEMO_MAX_QUESTIONS", "15"))

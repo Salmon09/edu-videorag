@@ -1,32 +1,11 @@
-# --- Core / App ---
-streamlit==1.38.0
-python-dotenv==1.0.1
-
-# --- Ingestion ---
-faster-whisper==1.0.3
-opencv-python==4.10.0.84
-ffmpeg-python==0.2.0
-
-# --- RAG Pipeline ---
-langchain==0.3.7
-langchain-openai==0.2.6
-langchain-community==0.3.5
-pinecone-client==5.0.1
-tiktoken==0.8.0
-
-# --- LLM ---
-openai==1.54.4
-
-# --- Robotics: detection ---
-ultralytics==8.3.28   # YOLOv8
-
-# --- Robotics: kinematics + simulation ---
-pybullet==3.2.6
-numpy==1.26.4
-
-# --- ROS bridge (software-only publisher; optional, only needed if a ROS env is available) ---
-# roslibpy==1.7.0     # uncomment if connecting to a real/simulated ROS master (e.g. via Gazebo)
-
-# --- Testing ---
-pytest==8.3.3
-pytest-mock==3.14.0
+google-genai>=1.0
+pinecone>=5.0
+faster-whisper>=1.0
+av<16            # av 16 removed an argument faster-whisper still uses
+yt-dlp
+python-dotenv
+streamlit>=1.35
+fastapi
+uvicorn
+pydantic>=2
+pytest

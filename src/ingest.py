@@ -5,14 +5,26 @@ CLI:  python -m src.ingest <youtube-url-or-local-file> [--video-id my_lecture]
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from . import config, llm, store
 from .chunking import Segment, chunk_segments
 
 
+VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+
+
 def _video_id_for(source: str) -> str:
     return "v" + hashlib.md5(source.encode()).hexdigest()[:10]
+
+
+def validate_video_id(video_id: str) -> str:
+    """Video ids become file names and Pinecone namespaces: letters, digits, _ and - only."""
+    if not VIDEO_ID_RE.match(video_id or ""):
+        raise ValueError("video_id must be 1-64 characters: letters, digits, '_' or '-' "
+                         "(e.g. dbms_lec3)")
+    return video_id
 
 
 def fetch_audio(source: str, video_id: str) -> Path:
@@ -37,11 +49,11 @@ def transcribe(audio: Path) -> list[Segment]:
 
 
 def transcript_path(video_id: str) -> Path:
-    return config.TRANSCRIPT_DIR / f"{video_id}.json"
+    return config.TRANSCRIPT_DIR / f"{validate_video_id(video_id)}.json"
 
 
 def ingest(source: str, video_id: str | None = None, progress=print) -> dict:
-    video_id = video_id or _video_id_for(source)
+    video_id = validate_video_id(video_id or _video_id_for(source))
     tpath = transcript_path(video_id)
 
     if tpath.exists():  # transcription is the slow step: cache it
@@ -58,8 +70,13 @@ def ingest(source: str, video_id: str | None = None, progress=print) -> dict:
             "segments": [s.__dict__ for s in segments]}, indent=1))
 
     chunks = chunk_segments(segments, video_id, config.CHUNK_SEC, config.OVERLAP_SEC)
+    if not chunks:
+        raise ValueError("No speech was found in this video, so there is nothing to index.")
     progress(f"Embedding {len(chunks)} chunks…")
     vectors = llm.embed([c.text for c in chunks], task="RETRIEVAL_DOCUMENT")
+    # Re-indexing (e.g. with a new CHUNK_SEC) may produce fewer chunks: drop the old ones first,
+    # otherwise stale chunks would keep showing up in retrieval.
+    store.clear_video(video_id)
     store.upsert_chunks(chunks, vectors)
     progress("Done")
     return {"video_id": video_id, "source": source,

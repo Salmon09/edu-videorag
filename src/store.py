@@ -22,6 +22,15 @@ def _index():
     return pc.Index(config.PINECONE_INDEX)
 
 
+def clear_video(video_id: str) -> None:
+    """Remove every vector of one lecture (no-op if the namespace does not exist yet)."""
+    try:
+        _index().delete(delete_all=True, namespace=video_id)
+    except Exception as e:  # noqa: BLE001  Pinecone raises NotFound for an empty namespace
+        if "not found" not in str(e).lower() and "404" not in str(e):
+            raise
+
+
 def upsert_chunks(chunks: list[Chunk], vectors: list[list[float]]) -> None:
     items = [{
         "id": c.chunk_id,
