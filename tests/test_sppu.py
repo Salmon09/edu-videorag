@@ -157,6 +157,7 @@ def test_fetch_captions_caches_and_survives_errors(monkeypatch, tmp_path):
                 raise RuntimeError("TranscriptsDisabled")
             return type("F", (), {"snippets": [Snip(0, 2, "hello\nworld"), Snip(2, 1, "[Music]")]})()
     monkeypatch.setattr(youtube_transcript_api, "YouTubeTranscriptApi", Api)
+    monkeypatch.setattr(ws, "_captions_ytdlp", lambda vid: (_ for _ in ()).throw(LookupError("none")))
     v = ws.Video("DDDDDDDDDDD", "t", "c", 300)
     assert [s.text for s in ws.fetch_captions(v)] == ["hello world"]
     assert ws.fetch_captions(v) and Api.calls == 1
@@ -169,3 +170,32 @@ def test_build_stops_when_youtube_refuses_and_retries_later(world, monkeypatch):
     stats = library.build(["PCC203COM"], per_topic=1, progress=lambda *_: None)
     assert stats["stopped_early"] and len(stats["missing"]) == 3
     assert library.load_manifest()["topics"] == {}                     # nothing marked as done
+
+
+def test_caption_fallback_uses_ytdlp_when_first_route_is_blocked(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "TRANSCRIPT_DIR", tmp_path)
+
+    def blocked(vid):
+        raise RuntimeError("IpBlocked: YouTube is blocking requests from your IP")
+    monkeypatch.setattr(ws, "_captions_transcript_api", blocked)
+    monkeypatch.setattr(ws, "_captions_ytdlp", lambda vid: ws._parse_json3({"events": [
+        {"tStartMs": 1000, "dDurationMs": 2500, "segs": [{"utf8": "deadlock "}, {"utf8": "means"}]},
+        {"tStartMs": 3500, "dDurationMs": 1000, "segs": [{"utf8": "\n"}]},
+        {"tStartMs": 4500, "dDurationMs": 1000, "segs": [{"utf8": "[Music]"}]}]}))
+    segs = ws.fetch_captions(ws.Video("EEEEEEEEEEE", "t", "c", 300))
+    assert [(s.start, s.end, s.text) for s in segs] == [(1.0, 3.5, "deadlock means")]
+    assert ws.last_caption_error == ""
+
+
+def test_caption_failure_reason_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "TRANSCRIPT_DIR", tmp_path)
+
+    def blocked(vid):
+        raise RuntimeError("IpBlocked")
+
+    def none(vid):
+        raise LookupError("no English or Hindi captions")
+    monkeypatch.setattr(ws, "_captions_transcript_api", blocked)
+    monkeypatch.setattr(ws, "_captions_ytdlp", none)
+    assert ws.fetch_captions(ws.Video("FFFFFFFFFFF", "t", "c", 300)) is None
+    assert "IpBlocked" in ws.last_caption_error and "no English" in ws.last_caption_error

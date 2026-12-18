@@ -13,6 +13,7 @@ from typing import Callable
 
 from . import config, llm, store
 from .chunking import chunk_segments
+from . import web_search
 from .web_search import Video, fetch_captions, search_videos
 
 log = logging.getLogger(__name__)
@@ -138,6 +139,8 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             progress(f"   + {v.channel}: {v.title[:70]} ({chunks} chunks)")
         if not have:
             stats["missing"].append(key)
+            if web_search.last_caption_error:
+                progress(f"   no captions: {web_search.last_caption_error[:200]}")
             m["topics"].pop(key, None)                   # leave it to be retried next run
             empty_streak += 1
         else:

@@ -48,9 +48,6 @@
   "PCC203COM|III|monitors": [
    "2dJdHMpCLIg"
   ],
-  "PCC203COM|III|producer consumer problem": [],
-  "PCC203COM|III|dining philosophers and readers writers problem": [],
-  "PCC203COM|III|interprocess communication message passing shared memory": [],
   "PCC203COM|III|deadlock necessary conditions": [],
   "PCC203COM|III|deadlock prevention": [],
   "PCC203COM|III|deadlock avoidance banker's algorithm": [],

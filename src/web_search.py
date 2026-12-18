@@ -93,24 +93,72 @@ def _cache_path(video_id: str):
     return config.TRANSCRIPT_DIR / f"yt_{video_id}.json"
 
 
+CAPTION_LANGS = ["en", "en-IN", "en-US", "en-GB", "hi"]
+last_caption_error: str = ""   # why the most recent fetch failed (shown by the library builder)
+
+
+def _clean(segs: list[Segment]) -> list[Segment]:
+    return [s for s in segs if s.text.strip() and s.text.strip() not in {"[Music]", "[Applause]"}]
+
+
+def _captions_transcript_api(video_id: str) -> list[Segment]:
+    from youtube_transcript_api import YouTubeTranscriptApi
+
+    fetched = YouTubeTranscriptApi().fetch(video_id, languages=CAPTION_LANGS)
+    return [Segment(float(s.start), float(s.start + s.duration), s.text.replace("\n", " "))
+            for s in fetched.snippets]
+
+
+def _parse_json3(data: dict) -> list[Segment]:
+    """YouTube's json3 caption format: events with tStartMs, dDurationMs and text segs."""
+    out = []
+    for ev in data.get("events", []):
+        text = "".join(seg.get("utf8", "") for seg in ev.get("segs") or []).replace("\n", " ").strip()
+        if text:
+            start = ev.get("tStartMs", 0) / 1000
+            out.append(Segment(start, start + ev.get("dDurationMs", 0) / 1000, text))
+    return out
+
+
+def _captions_ytdlp(video_id: str) -> list[Segment]:
+    """Fallback route: yt-dlp lists the caption tracks, then we download the json3 track."""
+    import yt_dlp
+
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
+        tracks = {**(info.get("automatic_captions") or {}), **(info.get("subtitles") or {})}
+        for lang in CAPTION_LANGS:
+            fmt = next((f for f in tracks.get(lang, []) if f.get("ext") == "json3"), None)
+            if fmt:
+                return _parse_json3(json.loads(ydl.urlopen(fmt["url"]).read().decode("utf-8")))
+    raise LookupError("no English or Hindi captions")
+
+
 def fetch_captions(video: Video) -> list[Segment] | None:
-    """Timestamped caption segments, or None if the video has none / YouTube refuses."""
+    """Timestamped caption segments, or None if the video has none / YouTube refuses.
+
+    Tries youtube-transcript-api first, then yt-dlp (a different route that is often
+    still allowed when the first one is rate-limited). Results are cached on disk.
+    """
+    global last_caption_error
     path = _cache_path(video.video_id)
     if path.exists():
         return [Segment(**s) for s in json.loads(path.read_text())["segments"]]
-    from youtube_transcript_api import YouTubeTranscriptApi
-
-    try:
-        fetched = YouTubeTranscriptApi().fetch(video.video_id, languages=["en", "en-IN", "en-US", "hi"])
-    except Exception as e:  # noqa: BLE001  no captions, disabled, IP blocked, ...
-        log.info("No captions for %s: %s", video.video_id, type(e).__name__)
-        return None
-    segs = [Segment(float(s.start), float(s.start + s.duration), s.text.replace("\n", " "))
-            for s in fetched.snippets if s.text.strip() and s.text.strip() != "[Music]"]
-    if not segs:
-        return None
-    path.write_text(json.dumps({"video": asdict(video), "segments": [asdict(s) for s in segs]}))
-    return segs
+    errors = []
+    for route in (_captions_transcript_api, _captions_ytdlp):
+        try:
+            segs = _clean(route(video.video_id))
+            if segs:
+                path.write_text(json.dumps({"video": asdict(video), "segments": [asdict(s) for s in segs]}))
+                last_caption_error = ""
+                return segs
+            errors.append(f"{route.__name__}: empty")
+        except Exception as e:  # noqa: BLE001  no captions, disabled, IP blocked, ...
+            errors.append(f"{type(e).__name__}: {str(e).splitlines()[0][:100] if str(e) else ''}")
+    last_caption_error = " | ".join(errors)
+    log.info("No captions for %s: %s", video.video_id, last_caption_error)
+    return None
 
 
 def fetch_many(videos: list[Video], want: int) -> list[tuple[Video, list[Segment]]]:
