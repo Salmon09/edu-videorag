@@ -76,43 +76,59 @@ def _link_citations(answer: str, hits: list[dict]) -> tuple[str, list[dict]]:
                   answer).strip(), sources
 
 
-def _from_videos(question: str, progress) -> tuple[str, list[dict]] | None:
+def _short(e: Exception) -> str:
+    return f"{type(e).__name__}: {str(e).splitlines()[0][:140]}" if str(e) else type(e).__name__
+
+
+def _from_videos(question: str, progress, why: list[str]) -> tuple[str, list[dict]] | None:
     """Answer from YouTube lectures, or None if they don't cover it / YouTube is unreachable."""
     try:
         progress("Searching lecture videos…")
-        found = fetch_many(search_videos(question), config.WEB_VIDEOS)
-    except Exception:  # noqa: BLE001  network, quota, YouTube blocking cloud hosts
+        candidates = search_videos(question)
+    except Exception as e:  # noqa: BLE001  network, quota, YouTube blocking cloud hosts
+        why.append(f"videos: search failed ({_short(e)})")
         return None
+    found = fetch_many(candidates, config.WEB_VIDEOS)
     if not found:
+        why.append(f"videos: none of {len(candidates)} videos had readable captions")
         return None
     for video, segs in found:
         ensure_indexed(video, segs)
     qvec = llm.embed([question], task="RETRIEVAL_QUERY")[0]
     hits = store.query_videos(qvec, [_web_id(v.video_id) for v, _ in found], config.WEB_TOP_K)
-    if not hits or max(h["score"] for h in hits) < config.MIN_SCORE:
+    best = max((h["score"] for h in hits), default=0.0)
+    if best < config.MIN_SCORE:
+        why.append(f"videos: weak match ({best:.2f})")
         return None
     context = "\n\n".join(f"[S{i}] {h['title']} ({fmt_ts(h['start'])})\n{h['text']}"
                           for i, h in enumerate(hits, 1))
     progress("Writing the answer…")
     answer = llm.generate(f"Lecture excerpts:\n\n{context}\n\nQuestion: {question}", system=SYSTEM_VIDEO)
     if NOT_FOUND in answer:
+        why.append("videos: lectures did not cover it")
         return None
     text, sources = _link_citations(answer, hits)
+    if not sources:
+        why.append("videos: answer had no valid citations")
     return (text, sources) if sources else None
 
 
 def ask_web(question: str, progress: Callable[[str], None] = lambda *_: None) -> dict:
     t0 = time.perf_counter()
-    via, answered = "videos", _from_videos(question, progress)
+    why: list[str] = []
+    via, answered = "videos", _from_videos(question, progress, why)
     if answered is None:
         via = "web"
         progress("Searching the web…")
         try:
             text, sources = llm.generate_web(question, system=SYSTEM_WEB)
-        except Exception:  # noqa: BLE001
+            if not text or not sources:
+                why.append("web: no sources returned")
+        except Exception as e:  # noqa: BLE001
             text, sources = "", []
+            why.append(f"web: {_short(e)}")
         answered = (text, sources) if text and sources else (NOT_FOUND, [])
     answer, sources = answered
     return {"question": question, "answer": answer, "sources": sources,
-            "via": via if sources else "none", "refused": not sources,
+            "via": via if sources else "none", "refused": not sources, "why": why,
             "latency_s": round(time.perf_counter() - t0, 2)}

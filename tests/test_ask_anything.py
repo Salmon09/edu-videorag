@@ -131,3 +131,33 @@ def test_fetch_captions_caches_and_survives_errors(monkeypatch, tmp_path):
     assert ws.fetch_captions(v) and Api.calls == 1
     assert json.loads((tmp_path / "yt_DDDDDDDDDDD.json").read_text())["video"]["title"] == "t"
     assert ws.fetch_captions(ws.Video("XXXXXXXXXXX", "t", "c", 300)) is None
+
+
+def test_reasons_are_reported_when_nothing_found(world, monkeypatch):
+    def blocked(q):
+        raise RuntimeError("HTTP 403 from YouTube")
+
+    def web_down(prompt, system=None):
+        raise RuntimeError("Search grounding is not supported")
+    monkeypatch.setattr(aa, "search_videos", blocked)
+    monkeypatch.setattr(llm, "generate_web", web_down)
+    r = aa.ask_web("What is a deadlock?")
+    assert r["refused"]
+    assert r["why"][0].startswith("videos: search failed (RuntimeError: HTTP 403")
+    assert r["why"][1] == "web: RuntimeError: Search grounding is not supported"
+
+
+def test_web_search_tries_next_model(monkeypatch):
+    from types import SimpleNamespace as NS
+    monkeypatch.setattr(config, "WEB_LLM_MODELS", ["bad-model", "good-model"])
+    tried = []
+
+    def gen(model, contents, config):
+        tried.append(model)
+        if model == "bad-model":
+            raise ValueError("tool not supported")
+        web = NS(uri="https://x.org", title="X", domain="x.org")
+        return NS(text="Answer.", candidates=[NS(grounding_metadata=NS(grounding_chunks=[NS(web=web)]))])
+    monkeypatch.setattr(llm, "_client", lambda: NS(models=NS(generate_content=gen)))
+    text, sources = llm.generate_web("q")
+    assert tried == ["bad-model", "good-model"] and sources == [{"title": "X", "url": "https://x.org"}]

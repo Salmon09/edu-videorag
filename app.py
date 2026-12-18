@@ -29,6 +29,8 @@ r = st.session_state.get(key) if q.strip() else None
 if r:
     with st.container(border=True):
         st.markdown(r["answer"])
+        if not r["sources"] and r.get("why"):
+            st.caption("Why: " + " · ".join(r["why"]))
         if r["sources"]:
             label = "From lecture videos" if r["via"] == "videos" else "From the web"
             links = " · ".join(f"[{i}. {s['title']}]({s['url']})" for i, s in enumerate(r["sources"], 1))
