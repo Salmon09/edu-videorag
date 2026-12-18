@@ -32,6 +32,14 @@ OVERLAP_SEC = float(os.getenv("OVERLAP_SEC", "10"))
 TOP_K = int(os.getenv("TOP_K", "5"))
 MIN_SCORE = float(os.getenv("MIN_SCORE", "0.35"))         # below this -> refuse
 
+# "Ask anything": search YouTube, read captions, answer with start-end clips
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")         # optional; yt-dlp search otherwise
+WEB_VIDEOS = int(os.getenv("WEB_VIDEOS", "3"))             # videos read per question
+WEB_CHUNK_SEC = float(os.getenv("WEB_CHUNK_SEC", "45"))    # shorter chunks -> tighter clips
+WEB_TOP_K = int(os.getenv("WEB_TOP_K", "5"))
+MIN_VIDEO_SEC = int(os.getenv("MIN_VIDEO_SEC", "120"))     # skip Shorts
+MAX_VIDEO_SEC = int(os.getenv("MAX_VIDEO_SEC", "7200"))    # skip 5-hour streams
+
 # Public demo: visitors can only ask about already-ingested lectures, with a per-session cap,
 # so a shared link cannot burn the Gemini / Pinecone quota.
 DEMO_MODE = os.getenv("DEMO_MODE", "false").strip().lower() in {"1", "true", "yes"}

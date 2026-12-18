@@ -1,29 +1,40 @@
 # Edu-VideoRAG
 
-A multimodal GenAI framework that turns recorded lectures into searchable, question-answerable material.
-Ask a doubt and get an answer grounded **only** in the lecture, with clickable `[mm:ss]` citations.
-You can also generate chapter-wise summaries.
+**Ask any engineering or programming doubt and get a short answer from lecture videos, or from the web.**
+
+For engineering students, professors and junior developers. One question box, one short
+answer (2–4 sentences). Every fact links to its source: the exact moment in a YouTube
+lecture, or the web page it came from.
 
 ```
-Video / YouTube URL
-   │  yt-dlp
+"What is a deadlock?"
+   │ 1. search YouTube for lecture-length videos (Data API or yt-dlp)
    ▼
-Audio ──► faster-whisper ──► timestamped segments ──► 60 s windows (10 s overlap)
-                                                          │ Gemini embeddings
-                                                          ▼
-                                                     Pinecone (namespace per lecture)
-Question ──► query embedding ──► top-k chunks ──► score < threshold? ──► refuse
-                                                          │ else
-                                                          ▼
-                                     Gemini: answer only from excerpts + [mm:ss] citations
+captions with timestamps (youtube-transcript-api, cached)
+   │ 45 s windows → Gemini embeddings → Pinecone "web" namespace (indexed once, reused)
+   ▼
+retrieve across the videos ──► strong match? ──► Gemini answers ONLY from the excerpts,
+   │                                              each fact linked to the video moment
+   │ no match, or YouTube unreachable
+   ▼
+2. Gemini with Google Search grounding ──► short answer + the web pages it used
+   │ still nothing reliable
+   ▼
+"I couldn't find a reliable source that explains this."
 ```
+
+The repo also keeps the original single-lecture pipeline (`src/ingest.py`, `src/rag.py`,
+`src/summarize.py`, REST API in `api.py`). That pipeline transcribes with Whisper, answers
+with `[mm:ss]` citations and produces chapter summaries, and the evaluation numbers below
+come from it.
 
 ## Features
-- **Doubt resolution (RAG):** retrieval over timestamped transcript chunks; the answer must cite timestamps; low-confidence retrieval → "not covered" instead of a guess
-- **Chapter summaries:** map-reduce summarisation (~5-minute chapters + overview + takeaways)
-- **Jump to the moment:** for YouTube sources the UI seeks the video to the cited timestamp
-- **Evaluation harness:** hit@k, MRR, citation accuracy, LLM-judge faithfulness, refusal rate on unanswerable questions, latency vs. manual search
-- **REST API** (FastAPI) for other clients
+- **Lecture videos first:** answers come from what real lecturers say, and each fact links to the second in the video where it is said
+- **Web fallback:** if no lecture covers the question, or YouTube blocks the server, the answer uses Google Search grounding and lists the pages used
+- **No made-up answers:** weak matches are refused; citation tags the model invents are dropped
+- **Fast repeat questions:** each video is embedded once and reused from Pinecone; captions are cached
+- **One clean screen:** a question box and an answer block, with a per-visit question cap in demo mode
+- **Single-lecture mode (code + API):** Whisper transcription, `[mm:ss]` doubt answering, chapter summaries, evaluation harness
 
 ## Setup
 ```bash
@@ -54,7 +65,12 @@ uvicorn api:app --reload      # docs at http://127.0.0.1:8000/docs
    PINECONE_API_KEY = "..."
    DEMO_MODE = "true"          # visitors can only ask; ingesting is turned off
    DEMO_MAX_QUESTIONS = "15"   # per browser session, protects the free-tier quota
+   YOUTUBE_API_KEY = "..."     # recommended on the cloud, see below
    ```
+   YouTube often blocks yt-dlp searches and caption downloads from cloud servers. A free
+   YouTube Data API key (Google Cloud Console → enable *YouTube Data API v3* → Credentials →
+   API key) makes search reliable. If captions are still blocked on the host, "Ask anything"
+   says so politely, and it works normally when you run the app locally.
 3. Deploy. The lecture already in `data/transcripts/` is listed automatically. Its vectors are
    already in your Pinecone index, so visitors can start asking straight away.
 
@@ -77,7 +93,7 @@ Results on a 26-question benchmark (21 answerable + 5 off-topic) over a 22-minut
 
 ## Tests
 ```bash
-pytest -q      # 18 tests; Gemini and Pinecone are mocked, so no keys are needed
+pytest -q      # 31 tests; Gemini and Pinecone are mocked, so no keys are needed
 ```
 
 ## Project structure

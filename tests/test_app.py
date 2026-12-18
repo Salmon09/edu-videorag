@@ -1,24 +1,24 @@
-"""Headless Streamlit tests (streamlit.testing): demo mode, cached answers, question cap."""
+"""Headless Streamlit tests: one question box, one answer block, demo cap."""
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src import config, rag
+from src import ask_anything as aa, config
 
 
 @pytest.fixture
-def fake_ask(monkeypatch):
+def fake(monkeypatch):
     calls = []
 
-    def ask(question, video_id):
-        calls.append(question)
-        return {"question": question, "answer": "Answer [01:10].", "refused": False, "citations": [70],
-                "sources": [{"start": 60, "end": 120, "text": "excerpt", "score": 0.8}],
-                "best_score": 0.8, "latency_s": 0.1}
-    monkeypatch.setattr(rag, "ask", ask)
+    def ask_web(q, progress=None):
+        calls.append(q)
+        return {"question": q, "answer": "Processes wait forever [[1]](https://youtu.be/x).",
+                "sources": [{"title": "Deadlock in OS (Neso, 01:00)", "url": "https://youtu.be/x"}],
+                "via": "videos", "refused": False, "latency_s": 2.1}
+    monkeypatch.setattr(aa, "ask_web", ask_web)
     return calls
 
 
-def run(demo, monkeypatch):
+def run(monkeypatch, demo=False):
     monkeypatch.setattr(config, "DEMO_MODE", demo)
     monkeypatch.setattr(config, "DEMO_MAX_QUESTIONS", 2)
     at = AppTest.from_file("../app.py", default_timeout=30)
@@ -26,25 +26,30 @@ def run(demo, monkeypatch):
     return at
 
 
-def test_demo_mode_hides_ingest(fake_ask, monkeypatch):
-    at = run(True, monkeypatch)
+def ask(at, q):
+    at.text_input[0].input(q)
+    at.button[0].click().run()
+
+
+def test_only_question_box_and_answer_block(fake, monkeypatch):
+    at = run(monkeypatch)
     assert not at.exception
-    assert not [b for b in at.button if b.label == "Ingest"]
-    assert "Public demo" in at.sidebar.info[0].value
+    assert len(at.text_input) == 1 and len(at.tabs) == 0 and len(at.sidebar) == 0
+    ask(at, "What is a deadlock?")
+    assert "Processes wait forever" in " ".join(m.value for m in at.markdown)
+    assert "From lecture videos" in at.caption[-1].value
 
 
-def test_answer_is_cached_across_reruns(fake_ask, monkeypatch):
-    at = run(False, monkeypatch)
-    q = [t for t in at.text_input if t.label == "Your question"][0]
-    q.input("What is MCP?").run()
-    at.run()                                   # e.g. user changes "Jump to"
-    assert fake_ask == ["What is MCP?"]
-    assert "Answer [01:10]." in [m.value for m in at.markdown]
+def test_same_question_is_not_asked_twice(fake, monkeypatch):
+    at = run(monkeypatch)
+    ask(at, "What is a deadlock?")
+    at.button[0].click().run()
+    assert fake == ["What is a deadlock?"]
 
 
-def test_demo_question_cap(fake_ask, monkeypatch):
-    at = run(True, monkeypatch)
+def test_demo_question_cap(fake, monkeypatch):
+    at = run(monkeypatch, demo=True)
     for q in ["q one", "q two", "q three"]:
-        [t for t in at.text_input if t.label == "Your question"][0].input(q).run()
-    assert fake_ask == ["q one", "q two"]
+        ask(at, q)
+    assert fake == ["q one", "q two"]
     assert any("limit reached" in w.value for w in at.warning)

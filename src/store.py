@@ -31,16 +31,33 @@ def clear_video(video_id: str) -> None:
             raise
 
 
-def upsert_chunks(chunks: list[Chunk], vectors: list[list[float]]) -> None:
+WEB_NAMESPACE = "web"  # every YouTube video found by "Ask anything" shares one namespace
+
+
+def upsert_chunks(chunks: list[Chunk], vectors: list[list[float]],
+                  namespace: str | None = None, extra: dict | None = None) -> None:
     items = [{
         "id": c.chunk_id,
         "values": v,
-        "metadata": {"video_id": c.video_id, "start": c.start, "end": c.end, "text": c.text},
+        "metadata": {"video_id": c.video_id, "start": c.start, "end": c.end, "text": c.text,
+                     **(extra or {})},
     } for c, v in zip(chunks, vectors)]
     for i in range(0, len(items), 100):
-        _index().upsert(vectors=items[i:i + 100], namespace=chunks[0].video_id)
+        _index().upsert(vectors=items[i:i + 100], namespace=namespace or chunks[0].video_id)
 
 
 def query(vector: list[float], video_id: str, top_k: int) -> list[dict]:
     res = _index().query(vector=vector, top_k=top_k, include_metadata=True, namespace=video_id)
+    return [{"id": m.id, "score": m.score, **m.metadata} for m in res.matches]
+
+
+def has_vector(vector_id: str, namespace: str) -> bool:
+    return bool(_index().fetch(ids=[vector_id], namespace=namespace).vectors)
+
+
+def query_videos(vector: list[float], video_ids: list[str], top_k: int,
+                 namespace: str = WEB_NAMESPACE) -> list[dict]:
+    """Search only the given videos inside a shared namespace."""
+    res = _index().query(vector=vector, top_k=top_k, include_metadata=True, namespace=namespace,
+                         filter={"video_id": {"$in": video_ids}})
     return [{"id": m.id, "score": m.score, **m.metadata} for m in res.matches]
