@@ -1,5 +1,30 @@
+# Environment
 .env
+venv/
+env/
 __pycache__/
-.venv/
-data/audio/
-.pytest_cache/
+*.pyc
+
+# Data artifacts (kept local, not versioned)
+data/raw_videos/*
+data/transcripts/*
+data/frames/*
+!data/raw_videos/.gitkeep
+!data/transcripts/.gitkeep
+!data/frames/.gitkeep
+
+# Model caches
+*.pt
+.cache/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Animation outputs
+*.gif
+*.mp4
