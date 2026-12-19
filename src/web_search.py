@@ -163,7 +163,9 @@ def _transcript_whisper(video: Video) -> list[Segment]:
         if _whisper_model is None:
             _whisper_model = WhisperModel(config.WHISPER_MODEL, device=config.WHISPER_DEVICE,
                                           compute_type="int8" if config.WHISPER_DEVICE == "cpu" else "float16")
-        segments, _ = _whisper_model.transcribe(audio, language="en", vad_filter=True)
+        segments, _ = _whisper_model.transcribe(audio, language="en", vad_filter=True,
+                                                beam_size=config.WHISPER_BEAM,
+                                                condition_on_previous_text=False)
         return [Segment(float(x.start), float(x.end), x.text.strip()) for x in segments]
     finally:
         try:

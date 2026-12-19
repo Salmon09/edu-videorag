@@ -201,3 +201,15 @@ def test_caption_failure_reason_is_reported(monkeypatch, tmp_path):
     monkeypatch.setattr(ws, "_captions_ytdlp", none)
     assert ws.fetch_captions(ws.Video("FFFFFFFFFFF", "t", "c", 300)) is None
     assert "IpBlocked" in ws.last_caption_error and "no English" in ws.last_caption_error
+
+
+def test_embed_quota_pauses_instead_of_crashing(monkeypatch, tmp_path):
+    from src import library as lib
+    monkeypatch.setattr(lib.time, "sleep", lambda s: None)
+
+    def refuse(texts, task=None):
+        raise RuntimeError("429 RESOURCE_EXHAUSTED")
+    monkeypatch.setattr(lib.llm, "embed", refuse)
+    import pytest
+    with pytest.raises(lib.EmbedQuotaError):
+        lib._embed_with_retry(["a"])

@@ -2,7 +2,7 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src import config, syllabus_qa
+from src import agent, config, syllabus_qa
 
 
 @pytest.fixture
@@ -19,6 +19,14 @@ def fake(monkeypatch):
                 "unit": {"subject": "PCC203COM", "unit": "III", "unit_title": "x", "topic": "deadlock"},
                 "refused": False, "best_score": 0.8, "latency_s": 1.2}
     monkeypatch.setattr(syllabus_qa, "answer", answer)
+
+    def agent_answer(q, code=None):     # the agent path returns the same shape plus a trace
+        r = answer(q, code)
+        r.update(mode="agent", steps=2, trace=[{"step": 1, "tool": "search_lectures", "args": {"query": q},
+                                                "summary": "Searched lectures: 2 passages, best match 0.80",
+                                                "ms": 120}])
+        return r
+    monkeypatch.setattr(agent, "answer", agent_answer)
     return calls
 
 
@@ -73,3 +81,25 @@ def test_clip_plays_from_start_to_end_and_can_be_adjusted(fake, monkeypatch):
     at.radio[0].set_value(2).run()                          # switch to the second lecture
     assert at.slider[0].value == (180, 225)
     assert len(fake) == 1                                   # no new Gemini call for any of this
+
+
+def test_agent_toggle_shows_trace_and_can_be_switched_off(monkeypatch, fake):
+    at = run(monkeypatch)
+    assert at.toggle[0].value is True
+    at.text_input[0].input("What is deadlock?")
+    at.button[0].click().run()
+    assert any("How the agent worked" in e.label for e in at.expander)
+    at.toggle[0].set_value(False)
+    at.button[0].click().run()
+    assert len(fake) == 2 and not any("How the agent worked" in e.label for e in at.expander)
+
+
+def test_agent_failure_falls_back_to_direct_search(monkeypatch, fake):
+    def boom(q, code=None):
+        raise RuntimeError("quota")
+    monkeypatch.setattr(agent, "answer", boom)
+    at = run(monkeypatch)
+    at.text_input[0].input("What is deadlock?")
+    at.button[0].click().run()
+    assert "Mutual exclusion" in at.markdown[0].value
+    assert any("used direct search" in c.value for c in at.caption)

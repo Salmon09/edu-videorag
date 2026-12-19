@@ -1,4 +1,4 @@
-# Edu-VideoRAG · SPPU
+# Edu-VideoRAG: Retrieval-Augmented Generation over lecture videos (SPPU)
 
 **Ask an SPPU Computer Engineering / CSE syllabus doubt and get a short answer from real lecture videos,
 with a link to the exact second where it is explained.**
@@ -21,6 +21,23 @@ outside the syllabus are politely refused instead of guessed.
 students, for these four subjects. Other branches and subjects can be added by extending the
 syllabus file and running the library builder.
 
+## Core AI concepts in this project
+
+| Concept | Share | Where it lives |
+|---|---|---|
+| **RAG** (headline) | 50% | 149-topic lecture library in Pinecone, Gemini embeddings, subject/unit metadata filters, relevance threshold, answers cite `[S#]` passages that link to the exact second (`src/library.py`, `src/syllabus_qa.py`) |
+| **LLM / Generative AI** | 25% | Gemini writes 2–4 sentence grounded answers; invented citations are dropped and uncited answers refused |
+| **Agentic AI** | 15% | Study agent with Gemini function calling: decides to search, rephrase, check the syllabus or suggest outside videos; max 4 tool rounds; every step shown (`src/agent.py`) |
+| **Transformer** | 10% | Whisper (encoder-decoder transformer, faster-whisper) transcribes lectures when captions are blocked |
+
+```mermaid
+pie title Core AI concepts
+  "RAG" : 50
+  "LLM / GenAI" : 25
+  "Agentic AI" : 15
+  "Transformer (Whisper)" : 10
+```
+
 ## How it works
 ```
 OFFLINE, on a laptop (YouTube blocks most cloud servers)
@@ -28,7 +45,10 @@ syllabus topic ──► YouTube search (trusted channels first: NPTEL, Neso Aca
    ──► captions with timestamps ──► 45 s chunks ──► Gemini embeddings
    ──► Pinecone "sppu" namespace, every chunk tagged with subject · unit · topic
 
-ONLINE (Streamlit app, never calls YouTube)
+ONLINE (Streamlit app; only the optional suggest_web_videos tool touches YouTube, for titles and links)
+Study agent (default): Gemini plans with tools ──► search_lectures · list_syllabus_units · suggest_web_videos
+   ──► reads results, rephrases if the match is weak ──► final answer citing [S#]
+Direct mode (agent off, or fallback if the agent fails):
 question + subject ──► search only that subject's chunks ──► relevance < threshold? ──► "not in the syllabus"
    │ else
    ▼
@@ -88,7 +108,7 @@ The server only reads the Pinecone library, so YouTube blocking cloud IPs doesn'
 
 ## Tests
 ```bash
-pytest -q      # 34 tests; YouTube, Gemini and Pinecone are mocked, so no keys are needed
+pytest -q      # 54 tests; YouTube, Gemini and Pinecone are mocked, so no keys are needed
 ```
 
 ## Project structure
@@ -98,8 +118,9 @@ scripts/build_library.py       builds the lecture library (laptop)
 src/library.py                 topic → videos → captions → tagged chunks; resumable manifest
 src/web_search.py              YouTube search (Data API or yt-dlp) + caption fetching/caching
 src/syllabus_qa.py             subject-filtered retrieval → grounded, cited short answer / refusal
+src/agent.py                   study agent: Gemini function-calling loop over 3 tools, step trace
 src/llm.py, src/store.py       Gemini + Pinecone wrappers
-app.py                         Streamlit UI (subject, question, answer)
+app.py                         Streamlit UI (subject, question, agent toggle, answer, agent steps)
 eval/run_sppu_eval.py          SPPU evaluation
 src/ingest.py, src/rag.py,     original single-lecture pipeline (Whisper, [mm:ss] answers,
 src/summarize.py, api.py       chapter summaries, REST API) with its own eval below
@@ -111,6 +132,7 @@ src/summarize.py, api.py       chapter summaries, REST API) with its own eval be
 - **Trusted channels first:** the builder ranks known teaching channels above random uploads, which keeps answer quality consistent.
 - **Two hallucination guards:** a relevance threshold before the LLM call, and a prompt that restricts the model to the excerpts and requires citations. Invented citation tags are dropped, and an answer with no valid citation is refused.
 - **Resumable builds:** the manifest is saved after every topic, so free-tier rate limits or a closed laptop lose no work. Embedding calls retry on 429.
+- **Agent with guard rails:** the study agent may only answer from passages its own tools returned; tags are global across tool calls, so citations stay valid when it searches twice. Tool rounds are capped, a failing tool becomes a readable error for the model, and the app falls back to direct search if the agent fails.
 - **Time-window chunks** map every vector to a playable moment, so each citation opens the video at the right second.
 
 ## Original single-lecture evaluation

@@ -40,7 +40,7 @@ def main():
     if a.whisper:
         from src import config
         config.WHISPER_FALLBACK = True
-        print(f"Whisper fallback ON (model: {config.WHISPER_MODEL}). "
+        print(f"Whisper fallback ON (model: {config.WHISPER_MODEL}, beam: {config.WHISPER_BEAM}). "
               "Videos without usable captions are transcribed on this laptop.")
 
     rounds = 0
@@ -53,7 +53,8 @@ def main():
         if not stats["stopped_early"] or not a.keep_going or left == 0 or rounds >= a.max_rounds:
             break
         resume = datetime.now() + timedelta(minutes=a.wait_min)
-        print(f"YouTube is rate-limiting. Waiting {a.wait_min} min, resuming at {resume:%H:%M}. "
+        who = "Gemini's free embedding quota is used up" if stats.get("quota") else "YouTube is rate-limiting"
+        print(f"{who}. Waiting {a.wait_min} min, resuming at {resume:%H:%M}. "
               "Leave this window open (Ctrl+C to stop; progress is saved).")
         time.sleep(a.wait_min * 60)
 

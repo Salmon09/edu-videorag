@@ -48,8 +48,9 @@
   "PCC203COM|III|monitors": [
    "2dJdHMpCLIg"
   ],
-  "PCC203COM|III|deadlock necessary conditions": [],
-  "PCC203COM|III|deadlock prevention": [],
+  "PCC203COM|III|deadlock necessary conditions": [
+   "rWFH6PLOIEI"
+  ],
   "PCC203COM|III|deadlock avoidance banker's algorithm": [],
   "PCC203COM|III|deadlock detection and recovery": [],
   "PCC203COM|IV|contiguous and non-contiguous memory allocation": [],
@@ -149,6 +150,75 @@
   ],
   "PCC201COM|IV|rehashing": [
    "W5q0xgxmRd8"
+  ],
+  "PCC201COM|IV|extendible hashing": [
+   "ti5fyHn3t44"
+  ],
+  "PCC201COM|V|graph representation adjacency matrix and list": [
+   "5hPfm_uqXmw"
+  ],
+  "PCC201COM|V|depth first search and breadth first search": [
+   "pcKY4hjDrxk"
+  ],
+  "PCC201COM|V|minimum spanning tree prim's algorithm": [
+   "_KX8GDvRzBc"
+  ],
+  "PCC201COM|V|kruskal's algorithm": [
+   "huQojf2tevI"
+  ],
+  "PCC201COM|V|binary tree and tree traversals": [
+   "-b2lciNd2L4"
+  ],
+  "PCC201COM|V|binary search tree": [
+   "RuF7dPfj27Q"
+  ],
+  "PCC201COM|V|huffman coding": [
+   "saofdNsZiYY"
+  ],
+  "PCC203COM|III|producer consumer problem": [
+   "FnSLns_qbHM"
+  ],
+  "PCC203COM|III|dining philosophers and readers writers problem": [
+   "Zdzp5k3eSYg"
+  ],
+  "PCC203COM|III|interprocess communication message passing shared memory": [
+   "dJuYKfR8vec"
+  ],
+  "PCC251COM|I|purpose of database systems": [
+   "3EJlovevfcA"
+  ],
+  "PCC251COM|I|view of data and data abstraction": [
+   "5fs1ldO6B5c"
+  ],
+  "PCC251COM|I|database languages DDL DML": [
+   "vUj-kUEC_oA"
+  ],
+  "PCC251COM|I|database system structure": [
+   "8_W5JT7Jz2Y"
+  ],
+  "PCC251COM|I|data models": [
+   "OwQoj3GJfNY"
+  ],
+  "PCC251COM|I|ER model entities attributes relationships": [
+   "wOD02sezmX8"
+  ],
+  "PCC251COM|I|keys in DBMS": [
+   "_UZLrD_R0T4"
+  ],
+  "PCC251COM|I|extended ER features generalization specialization": [
+   "20WU801_KXw"
+  ],
+  "PCC251COM|I|converting ER diagram to tables": [
+   "aLtGpNI5n9c"
+  ],
+  "PCC251COM|II|SQL DDL DML commands": [
+   "vUj-kUEC_oA"
+  ],
+  "PCC251COM|II|SQL select queries and aggregate functions": [
+   "Yr4pHPZCshA"
+  ],
+  "PCC251COM|II|group by and having": [
+   "VQf0V6Wwbf4"
   ]
  },
  "videos": {
@@ -471,6 +541,190 @@
    "unit": "IV",
    "topic": "linear probing quadratic probing double hashing",
    "chunks": 18
+  },
+  "ti5fyHn3t44": {
+   "title": "137 Extendible Hashing (Dynamic Hashing) - Numerical Example",
+   "channel": "Dr. Kuppusamy P",
+   "subject": "PCC201COM",
+   "unit": "IV",
+   "topic": "extendible hashing",
+   "chunks": 14
+  },
+  "5hPfm_uqXmw": {
+   "title": "6.1 Graph Representation in Data Structure(Graph Theory)|Adjacency Matrix and Adjacency List",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "graph representation adjacency matrix and list",
+   "chunks": 16
+  },
+  "pcKY4hjDrxk": {
+   "title": "5.1 Graph Traversals - BFS & DFS -Breadth First Search and Depth First Search",
+   "channel": "Abdul Bari",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "depth first search and breadth first search",
+   "chunks": 26
+  },
+  "_KX8GDvRzBc": {
+   "title": "L-4.9: Prim's Algorithm for Minimum Cost Spanning Tree | Prims vs Kruskal",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "minimum spanning tree prim's algorithm",
+   "chunks": 14
+  },
+  "huQojf2tevI": {
+   "title": "L-4.8: Kruskal Algorithm for Minimum Spanning Tree in Hindi | Algorithm",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "kruskal's algorithm",
+   "chunks": 16
+  },
+  "-b2lciNd2L4": {
+   "title": "5.5 Binary Tree Traversals (Inorder, Preorder and Postorder) | Data structures and algorithms",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "binary tree and tree traversals",
+   "chunks": 14
+  },
+  "RuF7dPfj27Q": {
+   "title": "Binary Search Trees (BSTs) | DSA Series : L.96",
+   "channel": "Shradha Khapra",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "binary search tree",
+   "chunks": 58
+  },
+  "saofdNsZiYY": {
+   "title": "9.1 Huffman Coding  -Greedy Method |Data Structures Tutorials",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "V",
+   "topic": "huffman coding",
+   "chunks": 27
+  },
+  "FnSLns_qbHM": {
+   "title": "OS 14: Producer-Consumer Problem Explained Simply",
+   "channel": "CS & IT Tutorials by Vrushali 👩‍🎓",
+   "subject": "PCC203COM",
+   "unit": "III",
+   "topic": "producer consumer problem",
+   "chunks": 13
+  },
+  "Zdzp5k3eSYg": {
+   "title": "L-3.12: Solution of Readers-writers  Problem using Binary semaphore",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "III",
+   "topic": "dining philosophers and readers writers problem",
+   "chunks": 27
+  },
+  "dJuYKfR8vec": {
+   "title": "Interprocess Communication",
+   "channel": "Neso Academy",
+   "subject": "PCC203COM",
+   "unit": "III",
+   "topic": "interprocess communication message passing shared memory",
+   "chunks": 17
+  },
+  "rWFH6PLOIEI": {
+   "title": "L-4.1: DEADLOCK concept | Example | Necessary condition | Operating System",
+   "channel": "Gate Smashers",
+   "subject": "PCC203COM",
+   "unit": "III",
+   "topic": "deadlock necessary conditions",
+   "chunks": 15
+  },
+  "3EJlovevfcA": {
+   "title": "Lec-2: Introduction to DBMS (Database Management System) With Real life examples | What is DBMS",
+   "channel": "Gate Smashers",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "purpose of database systems",
+   "chunks": 17
+  },
+  "5fs1ldO6B5c": {
+   "title": "Lec-6: Three Schema Architecture | Three Level of Abstraction | Database Management System",
+   "channel": "Gate Smashers",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "view of data and data abstraction",
+   "chunks": 22
+  },
+  "vUj-kUEC_oA": {
+   "title": "Lec-60: All Types of SQL Commands with Example | DDL, DML, DCL, TCL and CONSTRAINTS | DBMS",
+   "channel": "Gate Smashers",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "database languages DDL DML",
+   "chunks": 15
+  },
+  "8_W5JT7Jz2Y": {
+   "title": "Database System Architecture - Part 1",
+   "channel": "Neso Academy",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "database system structure",
+   "chunks": 21
+  },
+  "OwQoj3GJfNY": {
+   "title": "Introduction to Data Models",
+   "channel": "Neso Academy",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "data models",
+   "chunks": 23
+  },
+  "wOD02sezmX8": {
+   "title": "Basic Concepts of Entity-Relationship Model",
+   "channel": "Neso Academy",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "ER model entities attributes relationships",
+   "chunks": 13
+  },
+  "_UZLrD_R0T4": {
+   "title": "Keys in RDBMS",
+   "channel": "Neso Academy",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "keys in DBMS",
+   "chunks": 32
+  },
+  "20WU801_KXw": {
+   "title": "Extended ER Features || Generalization || Specialization || Aggregation || DBMS",
+   "channel": "Sudhakar Atchala",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "extended ER features generalization specialization",
+   "chunks": 13
+  },
+  "aLtGpNI5n9c": {
+   "title": "Converting ER diagrams to Tables Rules || Reduction of ER diagrams to Tables || DBMS",
+   "channel": "Sudhakar Atchala",
+   "subject": "PCC251COM",
+   "unit": "I",
+   "topic": "converting ER diagram to tables",
+   "chunks": 32
+  },
+  "Yr4pHPZCshA": {
+   "title": "Lec-79: SQL Aggregate Functions - SUM, AVG(n), COUNT, MIN, MAX Functions | DBMS",
+   "channel": "Gate Smashers",
+   "subject": "PCC251COM",
+   "unit": "II",
+   "topic": "SQL select queries and aggregate functions",
+   "chunks": 16
+  },
+  "VQf0V6Wwbf4": {
+   "title": "GROUP BY and HAVING Clause in SQL",
+   "channel": "Neso Academy",
+   "subject": "PCC251COM",
+   "unit": "II",
+   "topic": "group by and having",
+   "chunks": 11
   }
  }
 }

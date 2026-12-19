@@ -80,15 +80,26 @@ def index_video(video: Video, segments, topic: Topic) -> int:
     return len(chunks)
 
 
-def _embed_with_retry(texts: list[str], tries: int = 5) -> list[list[float]]:
+class EmbedQuotaError(RuntimeError):
+    """Gemini kept refusing embeddings (free-tier quota). The build pauses instead of crashing."""
+
+
+def _is_quota(e: Exception) -> bool:
+    s = str(e)
+    return "429" in s or "RESOURCE_EXHAUSTED" in s or "quota" in s.lower()
+
+
+def _embed_with_retry(texts: list[str], tries: int = 6) -> list[list[float]]:
     for i in range(tries):
         try:
             return llm.embed(texts, task="RETRIEVAL_DOCUMENT")
         except Exception as e:  # noqa: BLE001  free-tier rate limits (429)
-            if i == tries - 1 or "429" not in str(e) and "RESOURCE_EXHAUSTED" not in str(e):
+            if not _is_quota(e):
                 raise
-            wait = 20 * (i + 1)
-            log.warning("Rate limited, waiting %ss", wait)
+            if i == tries - 1:
+                raise EmbedQuotaError(str(e).splitlines()[0][:200]) from e
+            wait = min(30 * (i + 1), 120)
+            print(f"   Gemini rate limit, waiting {wait}s")
             time.sleep(wait)
     raise RuntimeError("unreachable")
 
@@ -129,7 +140,14 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             segs = fetch_captions(v)
             if not segs:
                 continue
-            chunks = index_video(v, segs, t)
+            try:
+                chunks = index_video(v, segs, t)
+            except EmbedQuotaError as e:
+                # The transcript is cached on disk, so nothing is lost: pause and resume later.
+                progress(f"   Gemini embedding quota reached ({e}). Pausing; the transcript is saved.")
+                stats["stopped_early"] = True
+                stats["quota"] = True
+                break
             if not chunks:
                 continue
             m["videos"][v.video_id] = {"title": v.title, "channel": v.channel, "subject": t.subject_code,
@@ -139,6 +157,11 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             stats["chunks"] += chunks
             via = " via Whisper" if web_search.last_source == "whisper" else ""
             progress(f"   + {v.channel}: {v.title[:70]} ({chunks} chunks{via})")
+        if stats.get("quota"):
+            if not have:
+                m["topics"].pop(key, None)
+            save_manifest(m)
+            break
         if not have:
             stats["missing"].append(key)
             if web_search.last_caption_error:

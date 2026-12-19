@@ -5,6 +5,7 @@ import streamlit.components.v1 as components
 from src import config
 from src.library import subjects
 from src.chunking import fmt_ts
+from src import agent
 from src.syllabus_qa import answer, embed_url
 
 st.set_page_config(page_title="Edu-VideoRAG · SPPU", page_icon="🎓", layout="centered")
@@ -19,9 +20,12 @@ with st.form("ask"):
     code = st.selectbox("Subject", [None, *SUBJECTS],
                         format_func=lambda c: "All subjects" if c is None else SUBJECTS[c])
     q = st.text_input("Your question", placeholder="e.g. What are the necessary conditions for deadlock?")
+    use_agent = st.toggle("🤖 Study agent", value=True,
+                          help="The agent plans its own searches (rephrases, checks the syllabus, "
+                               "suggests outside videos). Off = one direct library search.")
     go = st.form_submit_button("Ask", type="primary")
 
-key = f"ans_{code}_{q.strip().lower()}"
+key = f"ans_{'agent' if use_agent else 'rag'}_{code}_{q.strip().lower()}"
 if go and q.strip() and key not in st.session_state:
     asked = st.session_state.get("asked", 0)
     if config.DEMO_MODE and asked >= config.DEMO_MAX_QUESTIONS:
@@ -30,9 +34,13 @@ if go and q.strip() and key not in st.session_state:
     st.session_state["asked"] = asked + 1
     with st.spinner("Looking through the lectures…"):
         try:
-            st.session_state[key] = answer(q.strip(), code)
-        except Exception as e:  # noqa: BLE001
-            st.error(f"Could not answer right now: {e}")
+            st.session_state[key] = agent.answer(q.strip(), code) if use_agent else answer(q.strip(), code)
+        except Exception as e:  # noqa: BLE001  agent failed -> fall back to the direct RAG path
+            try:
+                st.session_state[key] = answer(q.strip(), code)
+                st.caption(f"Study agent unavailable ({str(e)[:80]}); used direct search instead.")
+            except Exception as e2:  # noqa: BLE001
+                st.error(f"Could not answer right now: {e2}")
 
 r = st.session_state.get(key) if q.strip() else None
 if r:
@@ -59,3 +67,11 @@ if r:
             components.iframe(embed_url(s["yt_id"], start, end), height=315)
         elif r["refused"]:
             st.caption("Try rephrasing, or choose the right subject. Only SPPU syllabus topics are covered.")
+            if r.get("web_videos"):
+                st.caption("Outside videos you could watch: " + " · ".join(
+                    f"[{v['title']}]({v['url']})" for v in r["web_videos"]))
+    if r.get("trace"):
+        with st.expander(f"🔧 How the agent worked: {len(r['trace'])} tool calls · "
+                         f"{r['steps']} steps · {r.get('latency_s', 0)} s"):
+            for t in r["trace"]:
+                st.markdown(f"**{t['step']}.** {t['summary']}  `{t['ms']} ms`")

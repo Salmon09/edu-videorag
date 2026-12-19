@@ -47,6 +47,7 @@ CAPTION_DELAY_SEC = float(os.getenv("CAPTION_DELAY_SEC", "4"))   # pause between
 MAX_EMPTY_TOPICS = int(os.getenv("MAX_EMPTY_TOPICS", "3"))       # stop when YouTube starts refusing
 WHISPER_FALLBACK = os.getenv("WHISPER_FALLBACK", "0") == "1"       # transcribe audio when captions are refused
 WHISPER_MAX_SEC = int(os.getenv("WHISPER_MAX_SEC", "3600"))        # skip longer videos in Whisper mode
+WHISPER_BEAM = int(os.getenv("WHISPER_BEAM", "1"))                 # 1 = greedy (fast); 5 = Whisper default (slower)
 CAPTION_COOLDOWN_SEC = int(os.getenv("CAPTION_COOLDOWN_SEC", "1800"))  # skip caption routes after a 429
 TRUSTED_CHANNELS = [c.strip().lower() for c in os.getenv("TRUSTED_CHANNELS", (
     "NPTEL,NPTEL-NOC IITM,nptelhrd,Neso Academy,Jenny's Lectures CS IT,Abdul Bari,"
