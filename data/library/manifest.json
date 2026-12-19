@@ -65,7 +65,91 @@
   "PCC203COM|V|file allocation methods contiguous linked indexed": [],
   "PCC203COM|V|file systems FAT NTFS ext": [],
   "PCC203COM|V|disk scheduling FCFS SSTF SCAN C-SCAN LOOK": [],
-  "PCC203COM|V|disk formatting boot block bad blocks": []
+  "PCC203COM|V|disk formatting boot block bad blocks": [],
+  "PCC201COM|I|abstract data types": [
+   "ZniDyolzrBw"
+  ],
+  "PCC201COM|I|linear and non-linear data structures": [
+   "RaO3En2ko3Q"
+  ],
+  "PCC201COM|I|static and dynamic data structures": [
+   "q6_lN-CQN2s"
+  ],
+  "PCC201COM|I|time and space complexity": [
+   "jOMxKsUd6e0"
+  ],
+  "PCC201COM|I|asymptotic notation big O": [
+   "7dz8Iaf_weM"
+  ],
+  "PCC201COM|I|divide and conquer strategy": [
+   "I8w2XN0w-fQ"
+  ],
+  "PCC201COM|I|greedy strategy": [
+   "ARvQcqJ_-NY"
+  ],
+  "PCC201COM|II|arrays and multidimensional arrays": [
+   "lAEmhJA-tVw"
+  ],
+  "PCC201COM|II|sparse matrix representation": [
+   "V3TAtTtC4Xs"
+  ],
+  "PCC201COM|II|linear search and binary search": [
+   "t9gErvSVid0"
+  ],
+  "PCC201COM|II|fibonacci search": [
+   "OLMA_MEqgEA"
+  ],
+  "PCC201COM|II|indexed sequential search": [
+   "C46QfTjVCNU"
+  ],
+  "PCC201COM|II|bubble sort insertion sort selection sort": [
+   "re9ytVtt5zg"
+  ],
+  "PCC201COM|II|quick sort": [
+   "tWCaFVJMUi8"
+  ],
+  "PCC201COM|II|merge sort": [
+   "jlHkDBEumP0"
+  ],
+  "PCC201COM|III|stack operations": [
+   "xQC8dh-t-uM"
+  ],
+  "PCC201COM|III|infix to postfix and prefix conversion": [
+   "RY4GkLahbCI"
+  ],
+  "PCC201COM|III|postfix expression evaluation": [
+   "84BsI5VJPq4"
+  ],
+  "PCC201COM|III|queue and circular queue": [
+   "zp6pBNbUB2U"
+  ],
+  "PCC201COM|III|priority queue": [
+   "m9SVfOYTaBQ"
+  ],
+  "PCC201COM|III|singly linked list": [
+   "M1SlAsRCZvM"
+  ],
+  "PCC201COM|III|doubly and circular linked list": [
+   "JBUcxV7viWI"
+  ],
+  "PCC201COM|III|stack and queue using linked list": [
+   "0-kkDfCOXOI"
+  ],
+  "PCC201COM|IV|hash table and hash functions": [
+   "W5q0xgxmRd8"
+  ],
+  "PCC201COM|IV|collision resolution techniques": [
+   "j612Fj-mgCY"
+  ],
+  "PCC201COM|IV|open hashing and closed hashing": [
+   "W5q0xgxmRd8"
+  ],
+  "PCC201COM|IV|linear probing quadratic probing double hashing": [
+   "ZEyPqqRTO00"
+  ],
+  "PCC201COM|IV|rehashing": [
+   "W5q0xgxmRd8"
+  ]
  },
  "videos": {
   "WJ-UaAaumNA": {
@@ -179,6 +263,214 @@
    "unit": "III",
    "topic": "semaphores and mutex",
    "chunks": 33
+  },
+  "ZniDyolzrBw": {
+   "title": "Data Types vs. Abstract Data Types",
+   "channel": "Neso Academy",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "abstract data types",
+   "chunks": 11
+  },
+  "RaO3En2ko3Q": {
+   "title": "Linear Data Structure Vs Non Linear Data Structure Explained in Hindi",
+   "channel": "5 Minutes Engineering",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "linear and non-linear data structures",
+   "chunks": 6
+  },
+  "q6_lN-CQN2s": {
+   "title": "Lec-36: Static vs Dynamic Memory Allocation in C++ | Memory Management",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "static and dynamic data structures",
+   "chunks": 12
+  },
+  "jOMxKsUd6e0": {
+   "title": "Time and Space Complexity explained in literally 5 minutes | Big O | Concepts made simple ep -1",
+   "channel": "GeeksforGeeks",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "time and space complexity",
+   "chunks": 8
+  },
+  "7dz8Iaf_weM": {
+   "title": "L-1.3: Asymptotic Notations | Big O | Big Omega | Theta Notations | Most Imp Topic Of Algorithm",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "asymptotic notation big O",
+   "chunks": 20
+  },
+  "I8w2XN0w-fQ": {
+   "title": "L-3.0: Divide and Conquer | Algorithm",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "divide and conquer strategy",
+   "chunks": 6
+  },
+  "ARvQcqJ_-NY": {
+   "title": "3. Greedy Method -  Introduction",
+   "channel": "Abdul Bari",
+   "subject": "PCC201COM",
+   "unit": "I",
+   "topic": "greedy strategy",
+   "chunks": 17
+  },
+  "lAEmhJA-tVw": {
+   "title": "Lec-4: Types of Array | One dimensional & Multi-dimensional Array by #Naina Mam",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "arrays and multidimensional arrays",
+   "chunks": 12
+  },
+  "V3TAtTtC4Xs": {
+   "title": "Sparse Matrix | Array representation | Data Structures | Lec-24 | Bhanu Priya",
+   "channel": "Education 4u",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "sparse matrix representation",
+   "chunks": 12
+  },
+  "t9gErvSVid0": {
+   "title": "Lec-14: Linear Search in Data Structure by #Naina Mam | Time Complexity",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "linear search and binary search",
+   "chunks": 17
+  },
+  "OLMA_MEqgEA": {
+   "title": "Fibonacci search working",
+   "channel": "Jayashree Bhapkar Jagdale",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "fibonacci search",
+   "chunks": 11
+  },
+  "C46QfTjVCNU": {
+   "title": "7.1 Linear Search Algorithm | Linear Search in C | Data Structures Tutorials",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "indexed sequential search",
+   "chunks": 22
+  },
+  "re9ytVtt5zg": {
+   "title": "L-3.6: How Bubble Sort Works | Performance of Bubble Sort | All Imp Points with Example | Algorithm",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "bubble sort insertion sort selection sort",
+   "chunks": 12
+  },
+  "tWCaFVJMUi8": {
+   "title": "L-3.1: How Quick Sort Works | Performance of Quick Sort with Example | Divide and Conquer",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "quick sort",
+   "chunks": 19
+  },
+  "jlHkDBEumP0": {
+   "title": "7.7 Merge Sort in Data Structure | Sorting Algorithms| DSA Full Course",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "II",
+   "topic": "merge sort",
+   "chunks": 50
+  },
+  "xQC8dh-t-uM": {
+   "title": "Lec-67: Stack in Python 🐍 | Data Structure in Python with execution 👩‍💻",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "stack operations",
+   "chunks": 10
+  },
+  "RY4GkLahbCI": {
+   "title": "3.4 Infix Prefix and Postfix expressions | Data Structures Tutorials",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "infix to postfix and prefix conversion",
+   "chunks": 20
+  },
+  "84BsI5VJPq4": {
+   "title": "Evaluation of Postfix Expression | Examples | DS | Data Structures | Lec-20 | Bhanu Priya",
+   "channel": "Education 4u",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "postfix expression evaluation",
+   "chunks": 7
+  },
+  "zp6pBNbUB2U": {
+   "title": "4.1 Queue in Data Structure | Introduction to Queue | Data Structures Tutorials",
+   "channel": "Jenny's Lectures CS IT",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "queue and circular queue",
+   "chunks": 29
+  },
+  "m9SVfOYTaBQ": {
+   "title": "Priority Queue Explained in Hindi l Data Structure",
+   "channel": "5 Minutes Engineering",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "priority queue",
+   "chunks": 1
+  },
+  "M1SlAsRCZvM": {
+   "title": "Lec-18: Single Linked List in Data Structures | Self Referential Structure",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "singly linked list",
+   "chunks": 12
+  },
+  "JBUcxV7viWI": {
+   "title": "Lec-78: Linked List Types | Data Structure",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "doubly and circular linked list",
+   "chunks": 10
+  },
+  "0-kkDfCOXOI": {
+   "title": "Linked List Implementation of Stacks (Part 1)",
+   "channel": "Neso Academy",
+   "subject": "PCC201COM",
+   "unit": "III",
+   "topic": "stack and queue using linked list",
+   "chunks": 14
+  },
+  "W5q0xgxmRd8": {
+   "title": "L-6.1: What is hashing with example | Hashing in data structure",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "IV",
+   "topic": "hash table and hash functions",
+   "chunks": 9
+  },
+  "j612Fj-mgCY": {
+   "title": "L-6.2: Collision Resolution Techniques in Hashing | What are the collision resolution techniques?",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "IV",
+   "topic": "collision resolution techniques",
+   "chunks": 8
+  },
+  "ZEyPqqRTO00": {
+   "title": "L-6.4: Linear Probing in Hashing with example",
+   "channel": "Gate Smashers",
+   "subject": "PCC201COM",
+   "unit": "IV",
+   "topic": "linear probing quadratic probing double hashing",
+   "chunks": 18
   }
  }
 }

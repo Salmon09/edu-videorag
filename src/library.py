@@ -123,7 +123,8 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             if v.video_id in m["videos"]:            # already indexed for another topic: just link it
                 have.append(v.video_id)
                 continue
-            if config.CAPTION_DELAY_SEC:
+            if (config.CAPTION_DELAY_SEC and not web_search._cache_path(v.video_id).exists()
+                    and time.time() >= web_search._captions_blocked_until):
                 time.sleep(config.CAPTION_DELAY_SEC)     # be gentle: YouTube throttles bursts
             segs = fetch_captions(v)
             if not segs:
@@ -136,7 +137,8 @@ def build(subject_codes: list[str] | None = None, per_topic: int | None = None,
             have.append(v.video_id)
             stats["videos_added"] += 1
             stats["chunks"] += chunks
-            progress(f"   + {v.channel}: {v.title[:70]} ({chunks} chunks)")
+            via = " via Whisper" if web_search.last_source == "whisper" else ""
+            progress(f"   + {v.channel}: {v.title[:70]} ({chunks} chunks{via})")
         if not have:
             stats["missing"].append(key)
             if web_search.last_caption_error:

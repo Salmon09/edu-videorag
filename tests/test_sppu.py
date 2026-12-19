@@ -189,6 +189,8 @@ def test_caption_fallback_uses_ytdlp_when_first_route_is_blocked(monkeypatch, tm
 
 def test_caption_failure_reason_is_reported(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "TRANSCRIPT_DIR", tmp_path)
+    monkeypatch.setattr(config, "WHISPER_FALLBACK", False)
+    monkeypatch.setattr(ws, "_captions_blocked_until", 0.0)
 
     def blocked(vid):
         raise RuntimeError("IpBlocked")

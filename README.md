@@ -48,7 +48,14 @@ copy .env.example .env                               # then add GEMINI_API_KEY a
 ```bash
 python scripts/build_library.py --subject PCC203COM --per-topic 1   # try one subject first
 python scripts/build_library.py                                     # all 4 subjects, 2 videos per topic
+python scripts/build_library.py --per-topic 1 --whisper --keep-going # unattended, never blocked on captions
 ```
+**Ingestion pipeline.** For each topic the builder searches YouTube, ranks trusted channels
+first, and gets a timestamped transcript by the first route that works: YouTube captions,
+yt-dlp's caption track, or (with `--whisper`) the lecture audio transcribed locally with
+faster-whisper. After YouTube answers 429, caption routes are skipped for 30 minutes and
+Whisper takes over, so rate limits slow the build instead of stopping it.
+
 It is safe to stop and re-run: finished topics are skipped. `data/library/manifest.json`
 records which videos were chosen for each topic. Commit it so the library is reproducible.
 

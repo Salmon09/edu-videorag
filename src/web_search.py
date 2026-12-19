@@ -2,13 +2,17 @@
 
 Search uses the official YouTube Data API when YOUTUBE_API_KEY is set (reliable on cloud
 hosts), otherwise yt-dlp's built-in search (no key needed, best on a laptop).
-Captions come from youtube-transcript-api: no audio download, no Whisper, ~1 s per video.
+Captions come from youtube-transcript-api (~1 s per video), then yt-dlp's caption track.
+If both are refused and WHISPER_FALLBACK is on (the library builder's --whisper flag), the
+lecture audio is downloaded and transcribed locally with Whisper, so YouTube's caption rate
+limits no longer stop the build.
 """
 from __future__ import annotations
 
 import json
 import logging
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
@@ -95,6 +99,9 @@ def _cache_path(video_id: str):
 
 CAPTION_LANGS = ["en", "en-IN", "en-US", "en-GB", "hi"]
 last_caption_error: str = ""   # why the most recent fetch failed (shown by the library builder)
+last_source: str = ""          # "captions" or "whisper": where the last transcript came from
+_captions_blocked_until = 0.0  # after a 429, skip the caption routes for a while
+_BLOCK_WORDS = ("429", "too many requests", "ipblocked", "requestblocked", "blocked")
 
 
 def _clean(segs: list[Segment]) -> list[Segment]:
@@ -135,29 +142,74 @@ def _captions_ytdlp(video_id: str) -> list[Segment]:
     raise LookupError("no English or Hindi captions")
 
 
-def fetch_captions(video: Video) -> list[Segment] | None:
-    """Timestamped caption segments, or None if the video has none / YouTube refuses.
+_whisper_model = None
 
-    Tries youtube-transcript-api first, then yt-dlp (a different route that is often
-    still allowed when the first one is rate-limited). Results are cached on disk.
+
+def _transcript_whisper(video: Video) -> list[Segment]:
+    """Download the lowest-bitrate audio track and transcribe it on this machine."""
+    global _whisper_model
+    if video.duration and video.duration > config.WHISPER_MAX_SEC:
+        raise ValueError(f"too long for Whisper ({video.duration // 60} min)")
+    import yt_dlp
+    from faster_whisper import WhisperModel
+
+    out = config.AUDIO_DIR / f"yt_{video.video_id}.%(ext)s"
+    opts = {"format": "worstaudio[ext=m4a]/worstaudio/bestaudio", "quiet": True,
+            "no_warnings": True, "outtmpl": str(out)}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(video.url, download=True)
+        audio = ydl.prepare_filename(info)
+    try:
+        if _whisper_model is None:
+            _whisper_model = WhisperModel(config.WHISPER_MODEL, device=config.WHISPER_DEVICE,
+                                          compute_type="int8" if config.WHISPER_DEVICE == "cpu" else "float16")
+        segments, _ = _whisper_model.transcribe(audio, language="en", vad_filter=True)
+        return [Segment(float(x.start), float(x.end), x.text.strip()) for x in segments]
+    finally:
+        try:
+            import os
+            os.remove(audio)          # keep the disk clean: only the transcript is cached
+        except OSError:
+            pass
+
+
+def fetch_captions(video: Video) -> list[Segment] | None:
+    """Timestamped transcript segments, or None if every route fails.
+
+    1. youtube-transcript-api   2. yt-dlp caption track   3. Whisper (only if WHISPER_FALLBACK)
+    After YouTube answers 429 / IP blocked, the caption routes are skipped for
+    CAPTION_COOLDOWN_SEC and Whisper is used straight away. Results are cached on disk.
     """
-    global last_caption_error
+    global last_caption_error, last_source, _captions_blocked_until
     path = _cache_path(video.video_id)
     if path.exists():
+        last_source = "cache"
         return [Segment(**s) for s in json.loads(path.read_text())["segments"]]
     errors = []
-    for route in (_captions_transcript_api, _captions_ytdlp):
+    routes = []
+    if time.time() >= _captions_blocked_until:
+        routes += [("captions", lambda: _captions_transcript_api(video.video_id)),
+                   ("captions", lambda: _captions_ytdlp(video.video_id))]
+    else:
+        errors.append("captions skipped (YouTube cooling down)")
+    if config.WHISPER_FALLBACK:
+        routes.append(("whisper", lambda: _transcript_whisper(video)))
+    for name, route in routes:
         try:
-            segs = _clean(route(video.video_id))
+            segs = _clean(route())
             if segs:
-                path.write_text(json.dumps({"video": asdict(video), "segments": [asdict(s) for s in segs]}))
-                last_caption_error = ""
+                path.write_text(json.dumps({"video": asdict(video), "source": name,
+                                            "segments": [asdict(s) for s in segs]}))
+                last_caption_error, last_source = "", name
                 return segs
-            errors.append(f"{route.__name__}: empty")
+            errors.append(f"{name}: empty")
         except Exception as e:  # noqa: BLE001  no captions, disabled, IP blocked, ...
-            errors.append(f"{type(e).__name__}: {str(e).splitlines()[0][:100] if str(e) else ''}")
+            msg = f"{type(e).__name__}: {str(e).splitlines()[0][:100] if str(e) else ''}"
+            errors.append(msg)
+            if name == "captions" and any(w in msg.lower() for w in _BLOCK_WORDS):
+                _captions_blocked_until = time.time() + config.CAPTION_COOLDOWN_SEC
     last_caption_error = " | ".join(errors)
-    log.info("No captions for %s: %s", video.video_id, last_caption_error)
+    log.info("No transcript for %s: %s", video.video_id, last_caption_error)
     return None
 
 
